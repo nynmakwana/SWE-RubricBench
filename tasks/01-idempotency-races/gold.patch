@@ -1,0 +1,260 @@
+diff --git a/app/db.py b/app/db.py
+index 8ff50b3..5b65160 100644
+--- a/app/db.py
++++ b/app/db.py
+@@ -92,7 +92,7 @@ CREATE TABLE IF NOT EXISTS idempotency_keys (
+     updated_at REAL NOT NULL
+ );
+ 
+-CREATE INDEX IF NOT EXISTS idx_idempotency_lookup ON idempotency_keys(tenant_id, key);
++CREATE UNIQUE INDEX IF NOT EXISTS uq_idempotency_tenant_key ON idempotency_keys(tenant_id, key);
+ """
+ 
+ 
+diff --git a/app/idempotency.py b/app/idempotency.py
+index af253de..e295fca 100644
+--- a/app/idempotency.py
++++ b/app/idempotency.py
+@@ -2,6 +2,7 @@ from __future__ import annotations
+ 
+ import hashlib
+ import json
++import sqlite3
+ from dataclasses import dataclass
+ from typing import Any
+ 
+@@ -16,34 +17,35 @@ class IdempotencyLookup:
+     record_id: int | None = None
+ 
+ 
+-def compute_request_hash(event_type: str, payload: dict[str, Any], endpoint_ids: list[str] | None) -> str:
++def compute_request_hash(
++    event_type: str,
++    payload: dict[str, Any],
++    endpoint_ids: list[str] | None,
++) -> str:
++    normalized_endpoints = sorted(endpoint_ids) if endpoint_ids is not None else None
+     raw = json.dumps(
+-        {"event_type": event_type, "payload": payload, "endpoint_ids": endpoint_ids}
++        {
++            "event_type": event_type,
++            "payload": payload,
++            "endpoint_ids": normalized_endpoints,
++        },
++        sort_keys=True,
++        separators=(",", ":"),
+     )
+     return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+ 
+ 
+-def reserve_key(
+-    db: Database,
+-    tenant_id: str,
+-    key: str,
++def _evaluate_existing(
++    conn: sqlite3.Connection,
++    row: sqlite3.Row,
+     request_hash: str,
+     now: float,
+     lease_seconds: float,
+ ) -> IdempotencyLookup:
+-    conn = db.connect()
+-    row = conn.execute(
+-        """
+-        SELECT id, request_hash, status, response_status, response_body, locked_until
+-        FROM idempotency_keys
+-        WHERE key = ?
+-        ORDER BY id DESC
+-        LIMIT 1
+-        """,
+-        (key,),
+-    ).fetchone()
++    if row["request_hash"] != request_hash:
++        return IdempotencyLookup(state="conflict", record_id=row["id"])
+ 
+-    if row is not None and row["status"] == "completed" and row["response_body"]:
++    if row["status"] == "completed" and row["response_body"]:
+         return IdempotencyLookup(
+             state="replay",
+             status_code=row["response_status"] or 200,
+@@ -51,15 +53,66 @@ def reserve_key(
+             record_id=row["id"],
+         )
+ 
+-    cursor = conn.execute(
++    locked_until = row["locked_until"]
++    if locked_until is not None and float(locked_until) > now:
++        return IdempotencyLookup(state="in_progress", record_id=row["id"])
++
++    conn.execute(
+         """
+-        INSERT INTO idempotency_keys
+-            (tenant_id, key, request_hash, status, locked_until, created_at, updated_at)
+-        VALUES (?, ?, ?, 'in_progress', ?, ?, ?)
++        UPDATE idempotency_keys
++        SET status = 'in_progress',
++            request_hash = ?,
++            locked_until = ?,
++            updated_at = ?
++        WHERE id = ?
+         """,
+-        (tenant_id, key, request_hash, now + lease_seconds, now, now),
++        (request_hash, now + lease_seconds, now, row["id"]),
+     )
+-    return IdempotencyLookup(state="new", record_id=cursor.lastrowid)
++    return IdempotencyLookup(state="new", record_id=row["id"])
++
++
++def reserve_key(
++    db: Database,
++    tenant_id: str,
++    key: str,
++    request_hash: str,
++    now: float,
++    lease_seconds: float,
++) -> IdempotencyLookup:
++    with db.transaction(immediate=True) as conn:
++        row = conn.execute(
++            """
++            SELECT id, request_hash, status, response_status, response_body, locked_until
++            FROM idempotency_keys
++            WHERE tenant_id = ? AND key = ?
++            """,
++            (tenant_id, key),
++        ).fetchone()
++        if row is not None:
++            return _evaluate_existing(conn, row, request_hash, now, lease_seconds)
++
++        try:
++            cursor = conn.execute(
++                """
++                INSERT INTO idempotency_keys
++                    (tenant_id, key, request_hash, status, locked_until, created_at, updated_at)
++                VALUES (?, ?, ?, 'in_progress', ?, ?, ?)
++                """,
++                (tenant_id, key, request_hash, now + lease_seconds, now, now),
++            )
++            return IdempotencyLookup(state="new", record_id=cursor.lastrowid)
++        except sqlite3.IntegrityError:
++            existing = conn.execute(
++                """
++                SELECT id, request_hash, status, response_status, response_body, locked_until
++                FROM idempotency_keys
++                WHERE tenant_id = ? AND key = ?
++                """,
++                (tenant_id, key),
++            ).fetchone()
++            if existing is None:
++                raise
++            return _evaluate_existing(conn, existing, request_hash, now, lease_seconds)
+ 
+ 
+ def complete_key(
+@@ -71,30 +124,36 @@ def complete_key(
+     response_body: dict[str, Any],
+     now: float,
+ ) -> None:
+-    conn = db.connect()
+-    body_json = json.dumps(response_body)
+-    if record_id is not None:
+-        conn.execute(
+-            """
+-            UPDATE idempotency_keys
+-            SET status = 'completed',
+-                response_status = ?,
+-                response_body = ?,
+-                locked_until = NULL,
+-                updated_at = ?
+-            WHERE id = ?
+-            """,
+-            (status_code, body_json, now, record_id),
+-        )
+-    else:
+-        conn.execute(
+-            """
+-            INSERT INTO idempotency_keys
+-                (tenant_id, key, status, response_status, response_body, created_at, updated_at)
+-            VALUES (?, ?, 'completed', ?, ?, ?, ?)
+-            """,
+-            (tenant_id, key, status_code, body_json, now, now),
+-        )
++    body_json = json.dumps(response_body, sort_keys=True, separators=(",", ":"))
++    with db.transaction(immediate=True) as conn:
++        if record_id is not None:
++            conn.execute(
++                """
++                UPDATE idempotency_keys
++                SET status = 'completed',
++                    response_status = ?,
++                    response_body = ?,
++                    locked_until = NULL,
++                    updated_at = ?
++                WHERE id = ? AND tenant_id = ? AND key = ?
++                """,
++                (status_code, body_json, now, record_id, tenant_id, key),
++            )
++        else:
++            conn.execute(
++                """
++                INSERT INTO idempotency_keys
++                    (tenant_id, key, status, response_status, response_body, locked_until, created_at, updated_at)
++                VALUES (?, ?, 'completed', ?, ?, NULL, ?, ?)
++                ON CONFLICT(tenant_id, key) DO UPDATE SET
++                    status = 'completed',
++                    response_status = excluded.response_status,
++                    response_body = excluded.response_body,
++                    locked_until = NULL,
++                    updated_at = excluded.updated_at
++                """,
++                (tenant_id, key, status_code, body_json, now, now),
++            )
+ 
+ 
+ def release_key(
+@@ -103,5 +162,20 @@ def release_key(
+     key: str,
+     record_id: int | None,
+ ) -> None:
+-    # Intentionally left minimal in v1; stale in_progress rows expire lazily.
+-    return None
++    with db.transaction(immediate=True) as conn:
++        if record_id is not None:
++            conn.execute(
++                """
++                DELETE FROM idempotency_keys
++                WHERE id = ? AND tenant_id = ? AND key = ? AND status = 'in_progress'
++                """,
++                (record_id, tenant_id, key),
++            )
++        else:
++            conn.execute(
++                """
++                DELETE FROM idempotency_keys
++                WHERE tenant_id = ? AND key = ? AND status = 'in_progress'
++                """,
++                (tenant_id, key),
++            )
+diff --git a/app/routes.py b/app/routes.py
+index bb9ce32..1595bb9 100644
+--- a/app/routes.py
++++ b/app/routes.py
+@@ -270,8 +270,19 @@ async def ingest_event_route(
+             now=now,
+             lease_seconds=settings.idempotency_lease_seconds,
+         )
++        if lookup.state == "conflict":
++            raise HTTPException(
++                status_code=status.HTTP_409_CONFLICT,
++                detail="Idempotency-Key reused with a different request payload",
++            )
++        if lookup.state == "in_progress":
++            raise HTTPException(
++                status_code=status.HTTP_409_CONFLICT,
++                detail="A request with this Idempotency-Key is already in progress",
++            )
+         if lookup.state == "replay" and lookup.response_body is not None:
+             response.status_code = lookup.status_code or 200
++            response.headers["Idempotent-Replayed"] = "true"
+             return lookup.response_body
+ 
+     try:

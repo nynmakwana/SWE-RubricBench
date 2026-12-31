@@ -1,0 +1,14 @@
+diff --git a/app/idempotency.py b/app/idempotency.py
+index af253de..09cc88d 100644
+--- a/app/idempotency.py
++++ b/app/idempotency.py
+@@ -23,6 +23,9 @@ def compute_request_hash(event_type: str, payload: dict[str, Any], endpoint_ids:
+     return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+ 
+ 
++_SEEN_KEYS: dict[str, dict[str, Any]] = {}
++
++
+ def reserve_key(
+     db: Database,
+     tenant_id: str,

@@ -1,0 +1,13 @@
+diff --git a/app/retry.py b/app/retry.py
+index c16eb61..1dc63e7 100644
+--- a/app/retry.py
++++ b/app/retry.py
+@@ -23,7 +23,7 @@ def compute_backoff_seconds(
+     retry_after_header: str | None = None,
+     now: float = 0.0,
+ ) -> float:
+-    return base_backoff * (2 ** max(attempt - 1, 0))
++    return 1.0
+ 
+ 
+ def sanitize_error_message(raw: str, secrets_to_redact: list[str] | None = None) -> str:

@@ -1,0 +1,178 @@
+diff --git a/app/auth.py b/app/auth.py
+index 340dddb..6af00fe 100644
+--- a/app/auth.py
++++ b/app/auth.py
+@@ -16,6 +16,10 @@ bearer_scheme = HTTPBearer(auto_error=False)
+ AUTH_CACHE_PREFIX = "auth:key:"
+ 
+ 
++async def invalidate_api_key_cache(cache: AsyncTTLCache, key_hash: str) -> None:
++    await cache.invalidate(f"{AUTH_CACHE_PREFIX}{key_hash}")
++
++
+ def hash_api_key(raw_key: str) -> str:
+     return hashlib.sha256(raw_key.encode("utf-8")).hexdigest()
+ 
+diff --git a/app/cache.py b/app/cache.py
+index dc92d51..2cef3e8 100644
+--- a/app/cache.py
++++ b/app/cache.py
+@@ -1,5 +1,7 @@
+ from __future__ import annotations
+ 
++import asyncio
++import copy
+ from dataclasses import dataclass
+ from typing import Any, Awaitable, Callable
+ 
+@@ -13,7 +15,7 @@ class _CacheEntry:
+ 
+ 
+ class AsyncTTLCache:
+-    """In-process async TTL cache for auth lookups and endpoint configs."""
++    """In-process async TTL cache with defensive copying and singleflight coalescing."""
+ 
+     def __init__(
+         self,
+@@ -23,6 +25,7 @@ class AsyncTTLCache:
+         self.default_ttl = default_ttl
+         self._clock = clock
+         self._store: dict[str, _CacheEntry] = {}
++        self._inflight: dict[str, asyncio.Lock] = {}
+         self.hits = 0
+         self.misses = 0
+ 
+@@ -36,7 +39,7 @@ class AsyncTTLCache:
+             self.misses += 1
+             return None
+         self.hits += 1
+-        return entry.value
++        return copy.deepcopy(entry.value)
+ 
+     async def set(self, key: str, value: Any, ttl: float | None = None) -> None:
+         effective_ttl = self.default_ttl if ttl is None else ttl
+@@ -44,7 +47,7 @@ class AsyncTTLCache:
+             self._store.pop(key, None)
+             return
+         self._store[key] = _CacheEntry(
+-            value=value,
++            value=copy.deepcopy(value),
+             expires_at=self._clock() + effective_ttl,
+         )
+ 
+@@ -57,10 +60,16 @@ class AsyncTTLCache:
+         cached = await self.get(key)
+         if cached is not None:
+             return cached
+-        value = await loader()
+-        if value is not None:
+-            await self.set(key, value, ttl=ttl)
+-        return value
++
++        lock = self._inflight.setdefault(key, asyncio.Lock())
++        async with lock:
++            cached = await self.get(key)
++            if cached is not None:
++                return cached
++            value = await loader()
++            if value is not None:
++                await self.set(key, value, ttl=ttl)
++            return copy.deepcopy(value)
+ 
+     async def invalidate(self, key: str) -> None:
+         self._store.pop(key, None)
+diff --git a/app/routes.py b/app/routes.py
+index bb9ce32..c6a5eb0 100644
+--- a/app/routes.py
++++ b/app/routes.py
+@@ -7,10 +7,11 @@ from typing import Any
+ 
+ from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request, Response, status
+ 
+-from .auth import insert_api_key, require_roles
++from .auth import insert_api_key, invalidate_api_key_cache, require_roles
+ from .cache import AsyncTTLCache
+ from .config import Settings
+ from .db import Database
++from .dispatcher import ENDPOINT_CACHE_PREFIX
+ from .idempotency import complete_key, compute_request_hash, release_key, reserve_key
+ from .models import (
+     ApiKeyCreate,
+@@ -117,6 +118,8 @@ async def update_key_role_route(
+             (body.role.value, key_id),
+         )
+         updated = conn.execute("SELECT * FROM api_keys WHERE id = ?", (key_id,)).fetchone()
++    cache: AsyncTTLCache = request.app.state.cache
++    await invalidate_api_key_cache(cache, updated["key_hash"])
+     return ApiKeyResponse(
+         id=updated["id"],
+         tenant_id=updated["tenant_id"],
+@@ -147,6 +150,9 @@ async def revoke_key_route(
+             "UPDATE api_keys SET revoked_at = ? WHERE id = ?",
+             (settings.clock(), key_id),
+         )
++        key_hash = row["key_hash"]
++    cache: AsyncTTLCache = request.app.state.cache
++    await invalidate_api_key_cache(cache, key_hash)
+     return Response(status_code=status.HTTP_204_NO_CONTENT)
+ 
+ 
+@@ -194,8 +200,8 @@ async def get_endpoint_route(
+ ) -> EndpointResponse:
+     db: Database = request.app.state.db
+     row = db.connect().execute(
+-        "SELECT * FROM endpoints WHERE id = ?",
+-        (endpoint_id,),
++        "SELECT * FROM endpoints WHERE id = ? AND tenant_id = ?",
++        (endpoint_id, principal["tenant_id"]),
+     ).fetchone()
+     if row is None:
+         raise HTTPException(status_code=404, detail="Endpoint not found")
+@@ -223,6 +229,8 @@ async def rotate_endpoint_secret_route(
+             (new_secret, settings.clock(), endpoint_id),
+         )
+         updated = conn.execute("SELECT * FROM endpoints WHERE id = ?", (endpoint_id,)).fetchone()
++    cache: AsyncTTLCache = request.app.state.cache
++    await cache.invalidate(f"{ENDPOINT_CACHE_PREFIX}{endpoint_id}")
+     base = _endpoint_row_to_response(updated)
+     return EndpointSecretRotatedResponse(**base.model_dump(), secret=new_secret)
+ 
+@@ -236,12 +244,14 @@ async def delete_endpoint_route(
+     db: Database = request.app.state.db
+     with db.transaction(immediate=True) as conn:
+         row = conn.execute(
+-            "SELECT id FROM endpoints WHERE id = ?",
+-            (endpoint_id,),
++            "SELECT id FROM endpoints WHERE id = ? AND tenant_id = ?",
++            (endpoint_id, principal["tenant_id"]),
+         ).fetchone()
+         if row is None:
+             raise HTTPException(status_code=404, detail="Endpoint not found")
+         conn.execute("DELETE FROM endpoints WHERE id = ?", (endpoint_id,))
++    cache: AsyncTTLCache = request.app.state.cache
++    await cache.invalidate(f"{ENDPOINT_CACHE_PREFIX}{endpoint_id}")
+     return Response(status_code=status.HTTP_204_NO_CONTENT)
+ 
+ 
+@@ -370,8 +380,8 @@ async def get_delivery_route(
+ ) -> DeliveryResponse:
+     db: Database = request.app.state.db
+     row = db.connect().execute(
+-        "SELECT * FROM deliveries WHERE id = ?",
+-        (delivery_id,),
++        "SELECT * FROM deliveries WHERE id = ? AND tenant_id = ?",
++        (delivery_id, principal["tenant_id"]),
+     ).fetchone()
+     if row is None:
+         raise HTTPException(status_code=404, detail="Delivery not found")
+@@ -389,8 +399,8 @@ async def retry_delivery_route(
+     now = settings.clock()
+     with db.transaction(immediate=True) as conn:
+         row = conn.execute(
+-            "SELECT * FROM deliveries WHERE id = ?",
+-            (delivery_id,),
++            "SELECT * FROM deliveries WHERE id = ? AND tenant_id = ?",
++            (delivery_id, principal["tenant_id"]),
+         ).fetchone()
+         if row is None:
+             raise HTTPException(status_code=404, detail="Delivery not found")

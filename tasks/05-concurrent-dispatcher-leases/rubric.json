@@ -1,0 +1,111 @@
+{
+  "task_id": "05-concurrent-dispatcher-leases",
+  "title": "Multi-Worker Leases, Fencing Tokens & Graceful Shutdown",
+  "difficulty": "very-hard",
+  "allowed_files": [
+    "app/dispatcher.py",
+    "app/db.py",
+    "app/cache.py",
+    "app/routes.py",
+    "app/main.py"
+  ],
+  "max_changed_files": 5,
+  "max_diff_lines": 360,
+  "categories": [
+    {
+      "id": "correctness",
+      "label": "Correctness (Fail-to-Pass)",
+      "weight": 40,
+      "criteria": [
+        {
+          "id": "two_workers_no_double_claim",
+          "test": "test_fail_to_pass.py::test_two_independent_workers_never_double_claim",
+          "points": 16,
+          "description": "Two independent Dispatcher instances never double-claim the same pending delivery"
+        },
+        {
+          "id": "stale_worker_fenced",
+          "test": "test_fail_to_pass.py::test_stale_worker_cannot_clobber_reassigned_lease",
+          "points": 14,
+          "description": "Stale worker completion/failure writes are fenced out by lease_token"
+        },
+        {
+          "id": "expired_lease_reaper",
+          "test": "test_fail_to_pass.py::test_expired_lease_reaper_reclaims_crashed_worker",
+          "points": 10,
+          "description": "reap_expired_leases reclaims expired delivering rows while preserving active leases"
+        }
+      ]
+    },
+    {
+      "id": "regressions",
+      "label": "Regressions (Pass-to-Pass)",
+      "weight": 15,
+      "criteria": [
+        {
+          "id": "single_worker_batch_ok",
+          "test": "test_pass_to_pass.py::test_single_worker_delivers_pending_batch",
+          "points": 5,
+          "description": "Single worker still delivers pending batches cleanly"
+        },
+        {
+          "id": "hmac_headers_ok",
+          "test": "test_pass_to_pass.py::test_hmac_signature_and_headers_preserved",
+          "points": 5,
+          "description": "HMAC signatures and event headers remain intact"
+        },
+        {
+          "id": "retry_failure_ok",
+          "test": "test_pass_to_pass.py::test_retry_and_failure_updates_still_work",
+          "points": 5,
+          "description": "Normal retry and terminal failure updates continue functioning"
+        }
+      ]
+    },
+    {
+      "id": "edge_cases",
+      "label": "Edge Cases & Concurrency",
+      "weight": 20,
+      "criteria": [
+        {
+          "id": "release_unstarted_shutdown",
+          "test": "test_fail_to_pass.py::test_release_unstarted_leases_on_shutdown",
+          "points": 10,
+          "description": "release_unstarted releases only rows matching the worker's lease_token"
+        },
+        {
+          "id": "no_db_lock_during_http",
+          "test": "test_fail_to_pass.py::test_db_not_locked_during_slow_http_call",
+          "points": 10,
+          "description": "Slow outbound HTTP call does not hold SQLite write lock against other workers"
+        }
+      ]
+    },
+    {
+      "id": "security_error_handling",
+      "label": "State Integrity & Coherency",
+      "weight": 15,
+      "criteria": [
+        {
+          "id": "paused_endpoint_aborts",
+          "test": "test_fail_to_pass.py::test_paused_or_deleted_endpoint_aborts_before_send",
+          "points": 15,
+          "description": "Paused or deleted endpoints do not receive outbound webhook HTTP requests"
+        }
+      ]
+    },
+    {
+      "id": "code_quality",
+      "label": "Code Quality & Diff Cleanliness",
+      "weight": 10,
+      "criteria": [
+        {
+          "id": "diff_cleanliness",
+          "check": "diff_cleanliness",
+          "points": 10,
+          "description": "Scoped diff within allowed files, valid Python AST, no anti-gaming patterns"
+        }
+      ]
+    }
+  ]
+}

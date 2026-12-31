@@ -1,0 +1,30 @@
+[project]
+name = "swe-rubricbench"
+version = "0.1.0"
+description = "Hand-crafted, long-horizon software engineering evaluation benchmark with weighted numerical rubrics."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi==0.115.8",
+    "pydantic>=2.7,<3.0",
+    "httpx==0.28.1",
+    "anyio>=4.0",
+    "uvicorn>=0.30",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3",
+    "ruff>=0.6",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["fixture/tests"]
+pythonpath = ["fixture", "."]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B"]

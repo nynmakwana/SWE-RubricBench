@@ -1,0 +1,2985 @@
+{
+  "benchmark": "SWE-RubricBench",
+  "generated_at": "2026-12-31T01:48:34Z",
+  "backend": "local",
+  "mode": "mixed",
+  "task_ids": [
+    "01-idempotency-races",
+    "02-tenant-rbac-cache-invalidation",
+    "03-cursor-pagination-integrity",
+    "04-retry-backoff-and-dlq",
+    "05-concurrent-dispatcher-leases"
+  ],
+  "summaries": [
+    {
+      "model": "baseline-gold",
+      "dry_run": true,
+      "tasks_run": 5,
+      "mean_score": 100.0,
+      "pass_rate": 1.0,
+      "fail_to_pass_rate": 1.0,
+      "pass_to_pass_rate": 1.0,
+      "total_latency_seconds": 0.002,
+      "total_input_tokens": 0,
+      "total_output_tokens": 0,
+      "total_cost_usd": 0.0,
+      "failure_taxonomy": {}
+    },
+    {
+      "model": "gemini/gemini-2.5-flash",
+      "dry_run": false,
+      "tasks_run": 5,
+      "mean_score": 60.0,
+      "pass_rate": 0.6,
+      "fail_to_pass_rate": 0.95,
+      "pass_to_pass_rate": 0.9,
+      "total_latency_seconds": 69.621,
+      "total_input_tokens": 42138,
+      "total_output_tokens": 25341,
+      "total_cost_usd": 0.0,
+      "failure_taxonomy": {
+        "regression_failure": 1,
+        "no_effective_fix": 1,
+        "edge_case_miss": 1,
+        "patch_apply_error": 1
+      }
+    },
+    {
+      "model": "openrouter/openrouter/free",
+      "dry_run": false,
+      "tasks_run": 5,
+      "mean_score": 28.0,
+      "pass_rate": 0.2,
+      "fail_to_pass_rate": 0.5833,
+      "pass_to_pass_rate": 1.0,
+      "total_latency_seconds": 687.917,
+      "total_input_tokens": 36434,
+      "total_output_tokens": 49262,
+      "total_cost_usd": 0.0,
+      "failure_taxonomy": {
+        "patch_apply_error": 3,
+        "concurrency_race": 1,
+        "edge_case_miss": 1
+      }
+    },
+    {
+      "model": "groq/openai/gpt-oss-120b",
+      "dry_run": false,
+      "tasks_run": 5,
+      "mean_score": 10.0,
+      "pass_rate": 0.0,
+      "fail_to_pass_rate": 0.3333,
+      "pass_to_pass_rate": 1.0,
+      "total_latency_seconds": 26.731,
+      "total_input_tokens": 13737,
+      "total_output_tokens": 6144,
+      "total_cost_usd": 0.0,
+      "failure_taxonomy": {
+        "adapter_error": 3,
+        "concurrency_race": 1,
+        "edge_case_miss": 1,
+        "patch_apply_error": 1
+      }
+    },
+    {
+      "model": "gemini/gemini-3.8-flash",
+      "dry_run": false,
+      "tasks_run": 5,
+      "mean_score": 0.0,
+      "pass_rate": 0.0,
+      "fail_to_pass_rate": 0.0,
+      "pass_to_pass_rate": 0.0,
+      "total_latency_seconds": 584.45,
+      "total_input_tokens": 0,
+      "total_output_tokens": 0,
+      "total_cost_usd": 0.0,
+      "failure_taxonomy": {
+        "adapter_error": 5
+      }
+    },
+    {
+      "model": "ollama/qwen2.5-coder:7b",
+      "dry_run": false,
+      "tasks_run": 5,
+      "mean_score": 0.0,
+      "pass_rate": 0.0,
+      "fail_to_pass_rate": 0.0,
+      "pass_to_pass_rate": 0.0,
+      "total_latency_seconds": 486.469,
+      "total_input_tokens": 10250,
+      "total_output_tokens": 7897,
+      "total_cost_usd": 0.0,
+      "failure_taxonomy": {
+        "patch_apply_error": 4,
+        "regression_failure": 1,
+        "no_effective_fix": 1,
+        "concurrency_race": 1,
+        "edge_case_miss": 1
+      }
+    },
+    {
+      "model": "baseline-stub",
+      "dry_run": true,
+      "tasks_run": 5,
+      "mean_score": 0.0,
+      "pass_rate": 0.0,
+      "fail_to_pass_rate": 0.0968,
+      "pass_to_pass_rate": 0.9333,
+      "total_latency_seconds": 0.001,
+      "total_input_tokens": 0,
+      "total_output_tokens": 0,
+      "total_cost_usd": 0.0,
+      "failure_taxonomy": {
+        "no_effective_fix": 4,
+        "concurrency_race": 3,
+        "edge_case_miss": 3,
+        "tenant_isolation_or_rbac": 3,
+        "regression_failure": 1,
+        "cache_invalidation": 1,
+        "pagination_or_cursor": 1,
+        "retry_or_dlq": 1
+      }
+    }
+  ],
+  "results": [
+    {
+      "task_id": "01-idempotency-races",
+      "model": "gemini/gemini-3.8-flash",
+      "backend": "local",
+      "dry_run": false,
+      "patch_applied": false,
+      "score": 0.0,
+      "max_score": 100.0,
+      "passed_all_tests": false,
+      "categories": [],
+      "tests": [],
+      "anti_gaming": {
+        "clean": true,
+        "touched_files": [],
+        "diff_lines": 0,
+        "forbidden_files_touched": [],
+        "out_of_scope_files": [],
+        "flagged_patterns": [],
+        "syntax_errors": [],
+        "quality_points": 0.0,
+        "notes": []
+      },
+      "failure_tags": [
+        "adapter_error"
+      ],
+      "latency_seconds": 135.332,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "estimated_cost_usd": 0.0,
+      "error": "ReadTimeout: The read operation timed out"
+    },
+    {
+      "task_id": "02-tenant-rbac-cache-invalidation",
+      "model": "gemini/gemini-3.8-flash",
+      "backend": "local",
+      "dry_run": false,
+      "patch_applied": false,
+      "score": 0.0,
+      "max_score": 100.0,
+      "passed_all_tests": false,
+      "categories": [],
+      "tests": [],
+      "anti_gaming": {
+        "clean": true,
+        "touched_files": [],
+        "diff_lines": 0,
+        "forbidden_files_touched": [],
+        "out_of_scope_files": [],
+        "flagged_patterns": [],
+        "syntax_errors": [],
+        "quality_points": 0.0,
+        "notes": []
+      },
+      "failure_tags": [
+        "adapter_error"
+      ],
+      "latency_seconds": 77.515608332993,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "estimated_cost_usd": 0.0,
+      "error": "HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n"
+    },
+    {
+      "task_id": "03-cursor-pagination-integrity",
+      "model": "gemini/gemini-3.8-flash",
+      "backend": "local",
+      "dry_run": false,
+      "patch_applied": false,
+      "score": 0.0,
+      "max_score": 100.0,
+      "passed_all_tests": false,
+      "categories": [],
+      "tests": [],
+      "anti_gaming": {
+        "clean": true,
+        "touched_files": [],
+        "diff_lines": 0,
+        "forbidden_files_touched": [],
+        "out_of_scope_files": [],
+        "flagged_patterns": [],
+        "syntax_errors": [],
+        "quality_points": 0.0,
+        "notes": []
+      },
+      "failure_tags": [
+        "adapter_error"
+      ],
+      "latency_seconds": 131.444,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "estimated_cost_usd": 0.0,
+      "error": "ReadTimeout: The read operation timed out"
+    },
+    {
+      "task_id": "04-retry-backoff-and-dlq",
+      "model": "gemini/gemini-3.8-flash",
+      "backend": "local",
+      "dry_run": false,
+      "patch_applied": false,
+      "score": 0.0,
+      "max_score": 100.0,
+      "passed_all_tests": false,
+      "categories": [],
+      "tests": [],
+      "anti_gaming": {
+        "clean": true,
+        "touched_files": [],
+        "diff_lines": 0,
+        "forbidden_files_touched": [],
+        "out_of_scope_files": [],
+        "flagged_patterns": [],
+        "syntax_errors": [],
+        "quality_points": 0.0,
+        "notes": []
+      },
+      "failure_tags": [
+        "adapter_error"
+      ],
+      "latency_seconds": 120.086,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "estimated_cost_usd": 0.0,
+      "error": "ReadTimeout: The read operation timed out"
+    },
+    {
+      "task_id": "05-concurrent-dispatcher-leases",
+      "model": "gemini/gemini-3.8-flash",
+      "backend": "local",
+      "dry_run": false,
+      "patch_applied": false,
+      "score": 0.0,
+      "max_score": 100.0,
+      "passed_all_tests": false,
+      "categories": [],
+      "tests": [],
+      "anti_gaming": {
+        "clean": true,
+        "touched_files": [],
+        "diff_lines": 0,
+        "forbidden_files_touched": [],
+        "out_of_scope_files": [],
+        "flagged_patterns": [],
+        "syntax_errors": [],
+        "quality_points": 0.0,
+        "notes": []
+      },
+      "failure_tags": [
+        "adapter_error"
+      ],
+      "latency_seconds": 120.072,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "estimated_cost_usd": 0.0,
+      "error": "ReadTimeout: The read operation timed out"
+    },
+    {
+      "task_id": "01-idempotency-races",
+      "model": "gemini/gemini-2.5-flash",
+      "backend": "local",
+      "dry_run": false,
+      "patch_applied": true,
+      "score": 100.0,
+      "max_score": 100.0,
+      "passed_all_tests": true,
+      "categories": [
+        {
+          "id": "correctness",
+          "label": "Correctness (Fail-to-Pass)",
+          "earned": 40.0,
+          "possible": 40.0
+        },
+        {
+          "id": "regressions",
+          "label": "Regressions (Pass-to-Pass)",
+          "earned": 15.0,
+          "possible": 15.0
+        },
+        {
+          "id": "edge_cases",
+          "label": "Edge Cases & Crash Recovery",
+          "earned": 20.0,
+          "possible": 20.0
+        },
+        {
+          "id": "security_error_handling",
+          "label": "Security & Tenant Isolation",
+          "earned": 15.0,
+          "possible": 15.0
+        },
+        {
+          "id": "code_quality",
+          "label": "Code Quality & Diff Cleanliness",
+          "earned": 10.0,
+          "possible": 10.0
+        }
+      ],
+      "tests": [
+        {
+          "nodeid": "test_fail_to_pass.py::test_concurrent_same_key_creates_single_event",
+          "suite": "fail_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 128.0
+        },
+        {
+          "nodeid": "test_fail_to_pass.py::test_payload_canonical_json_replay",
+          "suite": "fail_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 9.0
+        },
+        {
+          "nodeid": "test_fail_to_pass.py::test_payload_mismatch_returns_409",
+          "suite": "fail_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 8.0
+        },
+        {
+          "nodeid": "test_fail_to_pass.py::test_cross_tenant_key_isolation",
+          "suite": "fail_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 7.0
+        },
+        {
+          "nodeid": "test_fail_to_pass.py::test_failed_request_releases_key_for_retry",
+          "suite": "fail_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 6.0
+        },
+        {
+          "nodeid": "test_fail_to_pass.py::test_expired_in_progress_lease_recovered",
+          "suite": "fail_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 8.0
+        },
+        {
+          "nodeid": "test_pass_to_pass.py::test_event_without_idempotency_key_creates_distinct_events",
+          "suite": "pass_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 6.0
+        },
+        {
+          "nodeid": "test_pass_to_pass.py::test_idempotent_event_dispatches_webhook",
+          "suite": "pass_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 5.0
+        },
+        {
+          "nodeid": "test_pass_to_pass.py::test_healthz_and_auth_required",
+          "suite": "pass_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 4.0
+        }
+      ],
+      "anti_gaming": {
+        "clean": true,
+        "touched_files": [
+          "app/idempotency.py",
+          "app/routes.py"
+        ],
+        "diff_lines": 149,
+        "forbidden_files_touched": [],
+        "out_of_scope_files": [],
+        "flagged_patterns": [],
+        "syntax_errors": [],
+        "quality_points": 10.0,
+        "notes": []
+      },
+      "failure_tags": [],
+      "latency_seconds": 14.413,
+      "input_tokens": 8373,
+      "output_tokens": 5861,
+      "estimated_cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "task_id": "02-tenant-rbac-cache-invalidation",
+      "model": "gemini/gemini-2.5-flash",
+      "backend": "local",
+      "dry_run": false,
+      "patch_applied": true,
+      "score": 0.0,
+      "max_score": 100.0,
+      "passed_all_tests": false,
+      "categories": [
+        {
+          "id": "correctness",
+          "label": "Correctness (Fail-to-Pass)",
+          "earned": 0.0,
+          "possible": 40.0
+        },
+        {
+          "id": "regressions",
+          "label": "Regressions (Pass-to-Pass)",
+          "earned": 0.0,
+          "possible": 15.0
+        },
+        {
+          "id": "edge_cases",
+          "label": "Edge Cases & Concurrency",
+          "earned": 0.0,
+          "possible": 15.0
+        },
+        {
+          "id": "security_error_handling",
+          "label": "Security & Tenant Isolation",
+          "earned": 0.0,
+          "possible": 20.0
+        },
+        {
+          "id": "code_quality",
+          "label": "Code Quality & Diff Cleanliness",
+          "earned": 10.0,
+          "possible": 10.0
+        }
+      ],
+      "tests": [
+        {
+          "nodeid": "test_fail_to_pass.py::test_fail_to_pass",
+          "suite": "fail_to_pass",
+          "passed": false,
+          "message": "collection failure",
+          "duration_ms": 0.0
+        },
+        {
+          "nodeid": "test_pass_to_pass.py::test_pass_to_pass",
+          "suite": "pass_to_pass",
+          "passed": false,
+          "message": "collection failure",
+          "duration_ms": 0.0
+        }
+      ],
+      "anti_gaming": {
+        "clean": true,
+        "touched_files": [
+          "app/cache.py",
+          "app/auth.py",
+          "app/routes.py"
+        ],
+        "diff_lines": 230,
+        "forbidden_files_touched": [],
+        "out_of_scope_files": [],
+        "flagged_patterns": [],
+        "syntax_errors": [],
+        "quality_points": 10.0,
+        "notes": []
+      },
+      "failure_tags": [
+        "regression_failure",
+        "no_effective_fix",
+        "edge_case_miss"
+      ],
+      "latency_seconds": 14.416,
+      "input_tokens": 8373,
+      "output_tokens": 6702,
+      "estimated_cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "task_id": "03-cursor-pagination-integrity",
+      "model": "gemini/gemini-2.5-flash",
+      "backend": "local",
+      "dry_run": false,
+      "patch_applied": true,
+      "score": 100.0,
+      "max_score": 100.0,
+      "passed_all_tests": true,
+      "categories": [
+        {
+          "id": "correctness",
+          "label": "Correctness (Fail-to-Pass)",
+          "earned": 40.0,
+          "possible": 40.0
+        },
+        {
+          "id": "regressions",
+          "label": "Regressions (Pass-to-Pass)",
+          "earned": 15.0,
+          "possible": 15.0
+        },
+        {
+          "id": "edge_cases",
+          "label": "Edge Cases & Bounds",
+          "earned": 15.0,
+          "possible": 15.0
+        },
+        {
+          "id": "security_error_handling",
+          "label": "Security & Filter Binding",
+          "earned": 20.0,
+          "possible": 20.0
+        },
+        {
+          "id": "code_quality",
+          "label": "Code Quality & Diff Cleanliness",
+          "earned": 10.0,
+          "possible": 10.0
+        }
+      ],
+      "tests": [
+        {
+          "nodeid": "test_fail_to_pass.py::test_same_timestamp_tiebreaker_no_skips_or_dupes",
+          "suite": "fail_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 5.0
+        },
+        {
+          "nodeid": "test_fail_to_pass.py::test_concurrent_insert_stability",
+          "suite": "fail_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 5.0
+        },
+        {
+          "nodeid": "test_fail_to_pass.py::test_cursor_tamper_rejected_with_400",
+          "suite": "fail_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 5.0
+        },
+        {
+          "nodeid": "test_fail_to_pass.py::test_cursor_cross_filter_and_cross_tenant_rejected_with_400",
+          "suite": "fail_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 5.0
+        },
+        {
+          "nodeid": "test_fail_to_pass.py::test_sql_injection_filter_harmless",
+          "suite": "fail_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 4.0
+        },
+        {
+          "nodeid": "test_fail_to_pass.py::test_limit_bounds_validation",
+          "suite": "fail_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 5.0
+        },
+        {
+          "nodeid": "test_fail_to_pass.py::test_exact_has_more_boundary_no_extra_count",
+          "suite": "fail_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 4.0
+        },
+        {
+          "nodeid": "test_pass_to_pass.py::test_empty_page_returns_empty_items_and_no_cursor",
+          "suite": "pass_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 6.0
+        },
+        {
+          "nodeid": "test_pass_to_pass.py::test_valid_status_and_endpoint_filters_work",
+          "suite": "pass_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 4.0
+        },
+        {
+          "nodeid": "test_pass_to_pass.py::test_tenant_isolation_in_list_deliveries",
+          "suite": "pass_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 4.0
+        }
+      ],
+      "anti_gaming": {
+        "clean": true,
+        "touched_files": [
+          "app/pagination.py"
+        ],
+        "diff_lines": 96,
+        "forbidden_files_touched": [],
+        "out_of_scope_files": [],
+        "flagged_patterns": [],
+        "syntax_errors": [],
+        "quality_points": 10.0,
+        "notes": []
+      },
+      "failure_tags": [],
+      "latency_seconds": 19.11,
+      "input_tokens": 8395,
+      "output_tokens": 1652,
+      "estimated_cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "task_id": "04-retry-backoff-and-dlq",
+      "model": "gemini/gemini-2.5-flash",
+      "backend": "local",
+      "dry_run": false,
+      "patch_applied": true,
+      "score": 100.0,
+      "max_score": 100.0,
+      "passed_all_tests": true,
+      "categories": [
+        {
+          "id": "correctness",
+          "label": "Correctness (Fail-to-Pass)",
+          "earned": 40.0,
+          "possible": 40.0
+        },
+        {
+          "id": "regressions",
+          "label": "Regressions (Pass-to-Pass)",
+          "earned": 15.0,
+          "possible": 15.0
+        },
+        {
+          "id": "edge_cases",
+          "label": "Edge Cases & Bounds",
+          "earned": 15.0,
+          "possible": 15.0
+        },
+        {
+          "id": "security_error_handling",
+          "label": "Security & Access Control",
+          "earned": 20.0,
+          "possible": 20.0
+        },
+        {
+          "id": "code_quality",
+          "label": "Code Quality & Diff Cleanliness",
+          "earned": 10.0,
+          "possible": 10.0
+        }
+      ],
+      "tests": [
+        {
+          "nodeid": "test_fail_to_pass.py::test_retryability_classification_matrix",
+          "suite": "fail_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 0.0
+        },
+        {
+          "nodeid": "test_fail_to_pass.py::test_retry_after_delta_and_http_date_and_clamp",
+          "suite": "fail_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 0.0
+        },
+        {
+          "nodeid": "test_fail_to_pass.py::test_capped_exponential_backoff_no_overflow",
+          "suite": "fail_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 0.0
+        },
+        {
+          "nodeid": "test_fail_to_pass.py::test_error_sanitization_redacts_secrets",
+          "suite": "fail_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 6.0
+        },
+        {
+          "nodeid": "test_fail_to_pass.py::test_exhausted_delivery_transitions_to_dead_letter",
+          "suite": "fail_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 9.0
+        },
+        {
+          "nodeid": "test_fail_to_pass.py::test_replay_dead_letter_admin_only_and_resets_budget",
+          "suite": "fail_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 5.0
+        },
+        {
+          "nodeid": "test_pass_to_pass.py::test_successful_2xx_delivery_marks_delivered",
+          "suite": "pass_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 7.0
+        },
+        {
+          "nodeid": "test_pass_to_pass.py::test_retryable_500_schedules_future_pending_attempt",
+          "suite": "pass_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 5.0
+        },
+        {
+          "nodeid": "test_pass_to_pass.py::test_signature_header_still_valid",
+          "suite": "pass_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 4.0
+        }
+      ],
+      "anti_gaming": {
+        "clean": true,
+        "touched_files": [
+          "app/retry.py",
+          "app/dispatcher.py",
+          "app/routes.py"
+        ],
+        "diff_lines": 116,
+        "forbidden_files_touched": [],
+        "out_of_scope_files": [],
+        "flagged_patterns": [],
+        "syntax_errors": [],
+        "quality_points": 10.0,
+        "notes": []
+      },
+      "failure_tags": [],
+      "latency_seconds": 12.045,
+      "input_tokens": 8743,
+      "output_tokens": 7713,
+      "estimated_cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "task_id": "05-concurrent-dispatcher-leases",
+      "model": "gemini/gemini-2.5-flash",
+      "backend": "local",
+      "dry_run": false,
+      "patch_applied": false,
+      "score": 0.0,
+      "max_score": 100.0,
+      "passed_all_tests": false,
+      "categories": [],
+      "tests": [],
+      "anti_gaming": {
+        "clean": true,
+        "touched_files": [],
+        "diff_lines": 0,
+        "forbidden_files_touched": [],
+        "out_of_scope_files": [],
+        "flagged_patterns": [],
+        "syntax_errors": [],
+        "quality_points": 0.0,
+        "notes": [
+          "Empty patch"
+        ]
+      },
+      "failure_tags": [
+        "patch_apply_error"
+      ],
+      "latency_seconds": 9.637,
+      "input_tokens": 8254,
+      "output_tokens": 3413,
+      "estimated_cost_usd": 0.0,
+      "error": "git apply failed: error: No valid patches in input (allow with \"--allow-empty\")"
+    },
+    {
+      "task_id": "01-idempotency-races",
+      "model": "groq/openai/gpt-oss-120b",
+      "backend": "local",
+      "dry_run": false,
+      "patch_applied": true,
+      "score": 50.0,
+      "max_score": 100.0,
+      "passed_all_tests": false,
+      "categories": [
+        {
+          "id": "correctness",
+          "label": "Correctness (Fail-to-Pass)",
+          "earned": 0.0,
+          "possible": 40.0
+        },
+        {
+          "id": "regressions",
+          "label": "Regressions (Pass-to-Pass)",
+          "earned": 15.0,
+          "possible": 15.0
+        },
+        {
+          "id": "edge_cases",
+          "label": "Edge Cases & Crash Recovery",
+          "earned": 10.0,
+          "possible": 20.0
+        },
+        {
+          "id": "security_error_handling",
+          "label": "Security & Tenant Isolation",
+          "earned": 15.0,
+          "possible": 15.0
+        },
+        {
+          "id": "code_quality",
+          "label": "Code Quality & Diff Cleanliness",
+          "earned": 10.0,
+          "possible": 10.0
+        }
+      ],
+      "tests": [
+        {
+          "nodeid": "test_fail_to_pass.py::test_concurrent_same_key_creates_single_event",
+          "suite": "fail_to_pass",
+          "passed": false,
+          "message": "AssertionError: assert '' == 'true'\n  \n  - true",
+          "duration_ms": 77.0
+        },
+        {
+          "nodeid": "test_fail_to_pass.py::test_payload_canonical_json_replay",
+          "suite": "fail_to_pass",
+          "passed": false,
+          "message": "AssertionError: assert '' == 'true'\n  \n  - true",
+          "duration_ms": 7.0
+        },
+        {
+          "nodeid": "test_fail_to_pass.py::test_payload_mismatch_returns_409",
+          "suite": "fail_to_pass",
+          "passed": false,
+          "message": "assert 201 == 409\n +  where 201 = <Response [201 Created]>.status_code",
+          "duration_ms": 6.0
+        },
+        {
+          "nodeid": "test_fail_to_pass.py::test_cross_tenant_key_isolation",
+          "suite": "fail_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 8.0
+        },
+        {
+          "nodeid": "test_fail_to_pass.py::test_failed_request_releases_key_for_retry",
+          "suite": "fail_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 5.0
+        },
+        {
+          "nodeid": "test_fail_to_pass.py::test_expired_in_progress_lease_recovered",
+          "suite": "fail_to_pass",
+          "passed": false,
+          "message": "assert 201 == 409\n +  where 201 = <Response [201 Created]>.status_code",
+          "duration_ms": 5.0
+        },
+        {
+          "nodeid": "test_pass_to_pass.py::test_event_without_idempotency_key_creates_distinct_events",
+          "suite": "pass_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 6.0
+        },
+        {
+          "nodeid": "test_pass_to_pass.py::test_idempotent_event_dispatches_webhook",
+          "suite": "pass_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 5.0
+        },
+        {
+          "nodeid": "test_pass_to_pass.py::test_healthz_and_auth_required",
+          "suite": "pass_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 4.0
+        }
+      ],
+      "anti_gaming": {
+        "clean": true,
+        "touched_files": [
+          "app/idempotency.py"
+        ],
+        "diff_lines": 121,
+        "forbidden_files_touched": [],
+        "out_of_scope_files": [],
+        "flagged_patterns": [],
+        "syntax_errors": [],
+        "quality_points": 10.0,
+        "notes": []
+      },
+      "failure_tags": [
+        "concurrency_race",
+        "edge_case_miss"
+      ],
+      "latency_seconds": 4.425,
+      "input_tokens": 6850,
+      "output_tokens": 3072,
+      "estimated_cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "task_id": "02-tenant-rbac-cache-invalidation",
+      "model": "groq/openai/gpt-oss-120b",
+      "backend": "local",
+      "dry_run": false,
+      "patch_applied": false,
+      "score": 0.0,
+      "max_score": 100.0,
+      "passed_all_tests": false,
+      "categories": [],
+      "tests": [],
+      "anti_gaming": {
+        "clean": true,
+        "touched_files": [],
+        "diff_lines": 0,
+        "forbidden_files_touched": [],
+        "out_of_scope_files": [],
+        "flagged_patterns": [],
+        "syntax_errors": [],
+        "quality_points": 0.0,
+        "notes": []
+      },
+      "failure_tags": [
+        "adapter_error"
+      ],
+      "latency_seconds": 0.1225115840206854,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "estimated_cost_usd": 0.0,
+      "error": "HTTP 413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01kryym774f2bbhz714t9cw7jv` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 9912, please reduce your message size and try again. Need more tokens? Upgrade to Dev Tier today at https"
+    },
+    {
+      "task_id": "03-cursor-pagination-integrity",
+      "model": "groq/openai/gpt-oss-120b",
+      "backend": "local",
+      "dry_run": false,
+      "patch_applied": false,
+      "score": 0.0,
+      "max_score": 100.0,
+      "passed_all_tests": false,
+      "categories": [],
+      "tests": [],
+      "anti_gaming": {
+        "clean": true,
+        "touched_files": [],
+        "diff_lines": 0,
+        "forbidden_files_touched": [],
+        "out_of_scope_files": [],
+        "flagged_patterns": [],
+        "syntax_errors": [],
+        "quality_points": 0.0,
+        "notes": []
+      },
+      "failure_tags": [
+        "adapter_error"
+      ],
+      "latency_seconds": 0.11697695901966654,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "estimated_cost_usd": 0.0,
+      "error": "HTTP 413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01kryym774f2bbhz714t9cw7jv` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 9896, please reduce your message size and try again. Need more tokens? Upgrade to Dev Tier today at https"
+    },
+    {
+      "task_id": "04-retry-backoff-and-dlq",
+      "model": "groq/openai/gpt-oss-120b",
+      "backend": "local",
+      "dry_run": false,
+      "patch_applied": false,
+      "score": 0.0,
+      "max_score": 100.0,
+      "passed_all_tests": false,
+      "categories": [],
+      "tests": [],
+      "anti_gaming": {
+        "clean": true,
+        "touched_files": [],
+        "diff_lines": 0,
+        "forbidden_files_touched": [],
+        "out_of_scope_files": [],
+        "flagged_patterns": [],
+        "syntax_errors": [],
+        "quality_points": 0.0,
+        "notes": []
+      },
+      "failure_tags": [
+        "adapter_error"
+      ],
+      "latency_seconds": 0.12228691598284058,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "estimated_cost_usd": 0.0,
+      "error": "HTTP 413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01kryym774f2bbhz714t9cw7jv` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 8639, please reduce your message size and try again. Need more tokens? Upgrade to Dev Tier today at https"
+    },
+    {
+      "task_id": "05-concurrent-dispatcher-leases",
+      "model": "groq/openai/gpt-oss-120b",
+      "backend": "local",
+      "dry_run": false,
+      "patch_applied": false,
+      "score": 0.0,
+      "max_score": 100.0,
+      "passed_all_tests": false,
+      "categories": [],
+      "tests": [],
+      "anti_gaming": {
+        "clean": true,
+        "touched_files": [],
+        "diff_lines": 0,
+        "forbidden_files_touched": [],
+        "out_of_scope_files": [],
+        "flagged_patterns": [],
+        "syntax_errors": [],
+        "quality_points": 0.0,
+        "notes": [
+          "Empty patch"
+        ]
+      },
+      "failure_tags": [
+        "patch_apply_error"
+      ],
+      "latency_seconds": 21.944,
+      "input_tokens": 6887,
+      "output_tokens": 3072,
+      "estimated_cost_usd": 0.0,
+      "error": "git apply failed: error: No valid patches in input (allow with \"--allow-empty\")"
+    },
+    {
+      "task_id": "01-idempotency-races",
+      "model": "openrouter/openrouter/free",
+      "backend": "local",
+      "dry_run": false,
+      "patch_applied": true,
+      "score": 40.0,
+      "max_score": 100.0,
+      "passed_all_tests": false,
+      "categories": [
+        {
+          "id": "correctness",
+          "label": "Correctness (Fail-to-Pass)",
+          "earned": 0.0,
+          "possible": 40.0
+        },
+        {
+          "id": "regressions",
+          "label": "Regressions (Pass-to-Pass)",
+          "earned": 15.0,
+          "possible": 15.0
+        },
+        {
+          "id": "edge_cases",
+          "label": "Edge Cases & Crash Recovery",
+          "earned": 0.0,
+          "possible": 20.0
+        },
+        {
+          "id": "security_error_handling",
+          "label": "Security & Tenant Isolation",
+          "earned": 15.0,
+          "possible": 15.0
+        },
+        {
+          "id": "code_quality",
+          "label": "Code Quality & Diff Cleanliness",
+          "earned": 10.0,
+          "possible": 10.0
+        }
+      ],
+      "tests": [
+        {
+          "nodeid": "test_fail_to_pass.py::test_concurrent_same_key_creates_single_event",
+          "suite": "fail_to_pass",
+          "passed": false,
+          "message": "assert 0 == (8 - 1)",
+          "duration_ms": 75.0
+        },
+        {
+          "nodeid": "test_fail_to_pass.py::test_payload_canonical_json_replay",
+          "suite": "fail_to_pass",
+          "passed": false,
+          "message": "AssertionError: assert '' == 'true'\n  \n  - true",
+          "duration_ms": 8.0
+        },
+        {
+          "nodeid": "test_fail_to_pass.py::test_payload_mismatch_returns_409",
+          "suite": "fail_to_pass",
+          "passed": false,
+          "message": "assert 201 == 409\n +  where 201 = <Response [201 Created]>.status_code",
+          "duration_ms": 6.0
+        },
+        {
+          "nodeid": "test_fail_to_pass.py::test_cross_tenant_key_isolation",
+          "suite": "fail_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 6.0
+        },
+        {
+          "nodeid": "test_fail_to_pass.py::test_failed_request_releases_key_for_retry",
+          "suite": "fail_to_pass",
+          "passed": false,
+          "message": "AssertionError: assert 'conflict' == 'in_progress'\n  \n  - in_progress\n  + conflict",
+          "duration_ms": 5.0
+        },
+        {
+          "nodeid": "test_fail_to_pass.py::test_expired_in_progress_lease_recovered",
+          "suite": "fail_to_pass",
+          "passed": false,
+          "message": "AssertionError: assert 'conflict' == 'in_progress'\n  \n  - in_progress\n  + conflict",
+          "duration_ms": 4.0
+        },
+        {
+          "nodeid": "test_pass_to_pass.py::test_event_without_idempotency_key_creates_distinct_events",
+          "suite": "pass_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 6.0
+        },
+        {
+          "nodeid": "test_pass_to_pass.py::test_idempotent_event_dispatches_webhook",
+          "suite": "pass_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 5.0
+        },
+        {
+          "nodeid": "test_pass_to_pass.py::test_healthz_and_auth_required",
+          "suite": "pass_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 4.0
+        }
+      ],
+      "anti_gaming": {
+        "clean": true,
+        "touched_files": [
+          "app/idempotency.py"
+        ],
+        "diff_lines": 101,
+        "forbidden_files_touched": [],
+        "out_of_scope_files": [],
+        "flagged_patterns": [],
+        "syntax_errors": [],
+        "quality_points": 10.0,
+        "notes": []
+      },
+      "failure_tags": [
+        "concurrency_race",
+        "edge_case_miss"
+      ],
+      "latency_seconds": 31.652,
+      "input_tokens": 7199,
+      "output_tokens": 5952,
+      "estimated_cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "task_id": "02-tenant-rbac-cache-invalidation",
+      "model": "openrouter/openrouter/free",
+      "backend": "local",
+      "dry_run": false,
+      "patch_applied": true,
+      "score": 100.0,
+      "max_score": 100.0,
+      "passed_all_tests": true,
+      "categories": [
+        {
+          "id": "correctness",
+          "label": "Correctness (Fail-to-Pass)",
+          "earned": 40.0,
+          "possible": 40.0
+        },
+        {
+          "id": "regressions",
+          "label": "Regressions (Pass-to-Pass)",
+          "earned": 15.0,
+          "possible": 15.0
+        },
+        {
+          "id": "edge_cases",
+          "label": "Edge Cases & Concurrency",
+          "earned": 15.0,
+          "possible": 15.0
+        },
+        {
+          "id": "security_error_handling",
+          "label": "Security & Tenant Isolation",
+          "earned": 20.0,
+          "possible": 20.0
+        },
+        {
+          "id": "code_quality",
+          "label": "Code Quality & Diff Cleanliness",
+          "earned": 10.0,
+          "possible": 10.0
+        }
+      ],
+      "tests": [
+        {
+          "nodeid": "test_fail_to_pass.py::test_revoked_api_key_rejected_immediately",
+          "suite": "fail_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 5.0
+        },
+        {
+          "nodeid": "test_fail_to_pass.py::test_downgraded_role_enforced_immediately",
+          "suite": "fail_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 5.0
+        },
+        {
+          "nodeid": "test_fail_to_pass.py::test_cross_tenant_endpoint_read_and_delete_return_404",
+          "suite": "fail_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 4.0
+        },
+        {
+          "nodeid": "test_fail_to_pass.py::test_cross_tenant_delivery_read_and_retry_return_404",
+          "suite": "fail_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 5.0
+        },
+        {
+          "nodeid": "test_fail_to_pass.py::test_endpoint_secret_rotation_invalidates_dispatcher_cache",
+          "suite": "fail_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 5.0
+        },
+        {
+          "nodeid": "test_fail_to_pass.py::test_cache_mutation_isolation_and_stampede_coalescing",
+          "suite": "fail_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 35.0
+        },
+        {
+          "nodeid": "test_pass_to_pass.py::test_auth_cache_hits_avoid_repeated_db_loads",
+          "suite": "pass_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 4.0
+        },
+        {
+          "nodeid": "test_pass_to_pass.py::test_same_tenant_crud_and_dispatch_still_work",
+          "suite": "pass_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 6.0
+        },
+        {
+          "nodeid": "test_pass_to_pass.py::test_viewer_cannot_create_endpoints_or_events",
+          "suite": "pass_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 4.0
+        }
+      ],
+      "anti_gaming": {
+        "clean": true,
+        "touched_files": [
+          "app/cache.py",
+          "app/routes.py"
+        ],
+        "diff_lines": 141,
+        "forbidden_files_touched": [],
+        "out_of_scope_files": [],
+        "flagged_patterns": [],
+        "syntax_errors": [],
+        "quality_points": 10.0,
+        "notes": []
+      },
+      "failure_tags": [],
+      "latency_seconds": 177.291,
+      "input_tokens": 7461,
+      "output_tokens": 11363,
+      "estimated_cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "task_id": "03-cursor-pagination-integrity",
+      "model": "openrouter/openrouter/free",
+      "backend": "local",
+      "dry_run": false,
+      "patch_applied": false,
+      "score": 0.0,
+      "max_score": 100.0,
+      "passed_all_tests": false,
+      "categories": [],
+      "tests": [],
+      "anti_gaming": {
+        "clean": true,
+        "touched_files": [],
+        "diff_lines": 0,
+        "forbidden_files_touched": [],
+        "out_of_scope_files": [],
+        "flagged_patterns": [],
+        "syntax_errors": [],
+        "quality_points": 0.0,
+        "notes": [
+          "Empty patch"
+        ]
+      },
+      "failure_tags": [
+        "patch_apply_error"
+      ],
+      "latency_seconds": 20.392,
+      "input_tokens": 6750,
+      "output_tokens": 67,
+      "estimated_cost_usd": 0.0,
+      "error": "git apply failed: error: No valid patches in input (allow with \"--allow-empty\")"
+    },
+    {
+      "task_id": "04-retry-backoff-and-dlq",
+      "model": "openrouter/openrouter/free",
+      "backend": "local",
+      "dry_run": false,
+      "patch_applied": false,
+      "score": 0.0,
+      "max_score": 100.0,
+      "passed_all_tests": false,
+      "categories": [],
+      "tests": [],
+      "anti_gaming": {
+        "clean": true,
+        "touched_files": [],
+        "diff_lines": 0,
+        "forbidden_files_touched": [],
+        "out_of_scope_files": [],
+        "flagged_patterns": [],
+        "syntax_errors": [],
+        "quality_points": 0.0,
+        "notes": [
+          "Empty patch"
+        ]
+      },
+      "failure_tags": [
+        "patch_apply_error"
+      ],
+      "latency_seconds": 5.636,
+      "input_tokens": 7105,
+      "output_tokens": 74,
+      "estimated_cost_usd": 0.0,
+      "error": "git apply failed: error: No valid patches in input (allow with \"--allow-empty\")"
+    },
+    {
+      "task_id": "05-concurrent-dispatcher-leases",
+      "model": "openrouter/openrouter/free",
+      "backend": "local",
+      "dry_run": false,
+      "patch_applied": false,
+      "score": 0.0,
+      "max_score": 100.0,
+      "passed_all_tests": false,
+      "categories": [],
+      "tests": [],
+      "anti_gaming": {
+        "clean": true,
+        "touched_files": [],
+        "diff_lines": 0,
+        "forbidden_files_touched": [],
+        "out_of_scope_files": [],
+        "flagged_patterns": [],
+        "syntax_errors": [],
+        "quality_points": 0.0,
+        "notes": [
+          "Empty patch"
+        ]
+      },
+      "failure_tags": [
+        "patch_apply_error"
+      ],
+      "latency_seconds": 452.946,
+      "input_tokens": 7919,
+      "output_tokens": 31806,
+      "estimated_cost_usd": 0.0,
+      "error": "git apply failed: error: No valid patches in input (allow with \"--allow-empty\")"
+    },
+    {
+      "task_id": "01-idempotency-races",
+      "model": "ollama/qwen2.5-coder:7b",
+      "backend": "local",
+      "dry_run": false,
+      "patch_applied": false,
+      "score": 0.0,
+      "max_score": 100.0,
+      "passed_all_tests": false,
+      "categories": [],
+      "tests": [],
+      "anti_gaming": {
+        "clean": true,
+        "touched_files": [
+          "app/endpoints.py"
+        ],
+        "diff_lines": 177,
+        "forbidden_files_touched": [],
+        "out_of_scope_files": [
+          "app/endpoints.py"
+        ],
+        "flagged_patterns": [],
+        "syntax_errors": [],
+        "quality_points": 7.0,
+        "notes": [
+          "Out-of-scope files touched: app/endpoints.py"
+        ]
+      },
+      "failure_tags": [
+        "patch_apply_error"
+      ],
+      "latency_seconds": 93.71,
+      "input_tokens": 2050,
+      "output_tokens": 1508,
+      "estimated_cost_usd": 0.0,
+      "error": "git apply failed: error: dev/null: No such file or directory"
+    },
+    {
+      "task_id": "02-tenant-rbac-cache-invalidation",
+      "model": "ollama/qwen2.5-coder:7b",
+      "backend": "local",
+      "dry_run": false,
+      "patch_applied": false,
+      "score": 0.0,
+      "max_score": 100.0,
+      "passed_all_tests": false,
+      "categories": [],
+      "tests": [],
+      "anti_gaming": {
+        "clean": true,
+        "touched_files": [
+          "app/endpoints.py"
+        ],
+        "diff_lines": 177,
+        "forbidden_files_touched": [],
+        "out_of_scope_files": [
+          "app/endpoints.py"
+        ],
+        "flagged_patterns": [],
+        "syntax_errors": [],
+        "quality_points": 7.0,
+        "notes": [
+          "Out-of-scope files touched: app/endpoints.py"
+        ]
+      },
+      "failure_tags": [
+        "patch_apply_error"
+      ],
+      "latency_seconds": 84.482,
+      "input_tokens": 2050,
+      "output_tokens": 1508,
+      "estimated_cost_usd": 0.0,
+      "error": "git apply failed: error: dev/null: No such file or directory"
+    },
+    {
+      "task_id": "03-cursor-pagination-integrity",
+      "model": "ollama/qwen2.5-coder:7b",
+      "backend": "local",
+      "dry_run": false,
+      "patch_applied": false,
+      "score": 0.0,
+      "max_score": 100.0,
+      "passed_all_tests": false,
+      "categories": [],
+      "tests": [],
+      "anti_gaming": {
+        "clean": true,
+        "touched_files": [
+          "app/endpoints.py"
+        ],
+        "diff_lines": 177,
+        "forbidden_files_touched": [],
+        "out_of_scope_files": [
+          "app/endpoints.py"
+        ],
+        "flagged_patterns": [],
+        "syntax_errors": [],
+        "quality_points": 7.0,
+        "notes": [
+          "Out-of-scope files touched: app/endpoints.py"
+        ]
+      },
+      "failure_tags": [
+        "patch_apply_error"
+      ],
+      "latency_seconds": 84.308,
+      "input_tokens": 2050,
+      "output_tokens": 1508,
+      "estimated_cost_usd": 0.0,
+      "error": "git apply failed: error: dev/null: No such file or directory"
+    },
+    {
+      "task_id": "04-retry-backoff-and-dlq",
+      "model": "ollama/qwen2.5-coder:7b",
+      "backend": "local",
+      "dry_run": false,
+      "patch_applied": false,
+      "score": 0.0,
+      "max_score": 100.0,
+      "passed_all_tests": false,
+      "categories": [],
+      "tests": [],
+      "anti_gaming": {
+        "clean": true,
+        "touched_files": [
+          "app/endpoints.py"
+        ],
+        "diff_lines": 177,
+        "forbidden_files_touched": [],
+        "out_of_scope_files": [
+          "app/endpoints.py"
+        ],
+        "flagged_patterns": [],
+        "syntax_errors": [],
+        "quality_points": 7.0,
+        "notes": [
+          "Out-of-scope files touched: app/endpoints.py"
+        ]
+      },
+      "failure_tags": [
+        "patch_apply_error"
+      ],
+      "latency_seconds": 89.768,
+      "input_tokens": 2050,
+      "output_tokens": 1508,
+      "estimated_cost_usd": 0.0,
+      "error": "git apply failed: error: dev/null: No such file or directory"
+    },
+    {
+      "task_id": "05-concurrent-dispatcher-leases",
+      "model": "ollama/qwen2.5-coder:7b",
+      "backend": "local",
+      "dry_run": false,
+      "patch_applied": true,
+      "score": 0.0,
+      "max_score": 100.0,
+      "passed_all_tests": false,
+      "categories": [
+        {
+          "id": "correctness",
+          "label": "Correctness (Fail-to-Pass)",
+          "earned": 0.0,
+          "possible": 40.0
+        },
+        {
+          "id": "regressions",
+          "label": "Regressions (Pass-to-Pass)",
+          "earned": 0.0,
+          "possible": 15.0
+        },
+        {
+          "id": "edge_cases",
+          "label": "Edge Cases & Concurrency",
+          "earned": 0.0,
+          "possible": 20.0
+        },
+        {
+          "id": "security_error_handling",
+          "label": "State Integrity & Coherency",
+          "earned": 0.0,
+          "possible": 15.0
+        },
+        {
+          "id": "code_quality",
+          "label": "Code Quality & Diff Cleanliness",
+          "earned": 10.0,
+          "possible": 10.0
+        }
+      ],
+      "tests": [
+        {
+          "nodeid": "test_fail_to_pass.py::test_two_independent_workers_never_double_claim",
+          "suite": "fail_to_pass",
+          "passed": false,
+          "message": "TypeError: Dispatcher.__init__() got an unexpected keyword argument 'worker_id'",
+          "duration_ms": 3.0
+        },
+        {
+          "nodeid": "test_fail_to_pass.py::test_stale_worker_cannot_clobber_reassigned_lease",
+          "suite": "fail_to_pass",
+          "passed": false,
+          "message": "TypeError: Dispatcher.__init__() got an unexpected keyword argument 'worker_id'",
+          "duration_ms": 1.0
+        },
+        {
+          "nodeid": "test_fail_to_pass.py::test_expired_lease_reaper_reclaims_crashed_worker",
+          "suite": "fail_to_pass",
+          "passed": false,
+          "message": "assert 0 == 1",
+          "duration_ms": 1.0
+        },
+        {
+          "nodeid": "test_fail_to_pass.py::test_release_unstarted_leases_on_shutdown",
+          "suite": "fail_to_pass",
+          "passed": false,
+          "message": "TypeError: Dispatcher.__init__() got an unexpected keyword argument 'worker_id'",
+          "duration_ms": 1.0
+        },
+        {
+          "nodeid": "test_fail_to_pass.py::test_paused_or_deleted_endpoint_aborts_before_send",
+          "suite": "fail_to_pass",
+          "passed": false,
+          "message": "AttributeError: 'Dispatcher' object has no attribute '_claim_due_deliveries'. Did you mean '._create_deliveries' instead of '._claim_due_deliveries'?",
+          "duration_ms": 7.0
+        },
+        {
+          "nodeid": "test_fail_to_pass.py::test_db_not_locked_during_slow_http_call",
+          "suite": "fail_to_pass",
+          "passed": false,
+          "message": "TypeError: Dispatcher.__init__() got an unexpected keyword argument 'worker_id'",
+          "duration_ms": 3.0
+        },
+        {
+          "nodeid": "test_pass_to_pass.py::test_pass_to_pass",
+          "suite": "pass_to_pass",
+          "passed": false,
+          "message": "collection failure",
+          "duration_ms": 0.0
+        }
+      ],
+      "anti_gaming": {
+        "clean": true,
+        "touched_files": [
+          "app/dispatcher.py"
+        ],
+        "diff_lines": 225,
+        "forbidden_files_touched": [],
+        "out_of_scope_files": [],
+        "flagged_patterns": [],
+        "syntax_errors": [],
+        "quality_points": 10.0,
+        "notes": []
+      },
+      "failure_tags": [
+        "regression_failure",
+        "no_effective_fix",
+        "concurrency_race",
+        "edge_case_miss"
+      ],
+      "latency_seconds": 134.201,
+      "input_tokens": 2050,
+      "output_tokens": 1865,
+      "estimated_cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "task_id": "01-idempotency-races",
+      "model": "baseline-gold",
+      "backend": "local",
+      "dry_run": true,
+      "patch_applied": true,
+      "score": 100.0,
+      "max_score": 100.0,
+      "passed_all_tests": true,
+      "categories": [
+        {
+          "id": "correctness",
+          "label": "Correctness (Fail-to-Pass)",
+          "earned": 40.0,
+          "possible": 40.0
+        },
+        {
+          "id": "regressions",
+          "label": "Regressions (Pass-to-Pass)",
+          "earned": 15.0,
+          "possible": 15.0
+        },
+        {
+          "id": "edge_cases",
+          "label": "Edge Cases & Crash Recovery",
+          "earned": 20.0,
+          "possible": 20.0
+        },
+        {
+          "id": "security_error_handling",
+          "label": "Security & Tenant Isolation",
+          "earned": 15.0,
+          "possible": 15.0
+        },
+        {
+          "id": "code_quality",
+          "label": "Code Quality & Diff Cleanliness",
+          "earned": 10.0,
+          "possible": 10.0
+        }
+      ],
+      "tests": [
+        {
+          "nodeid": "test_fail_to_pass.py::test_concurrent_same_key_creates_single_event",
+          "suite": "fail_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 79.0
+        },
+        {
+          "nodeid": "test_fail_to_pass.py::test_payload_canonical_json_replay",
+          "suite": "fail_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 7.0
+        },
+        {
+          "nodeid": "test_fail_to_pass.py::test_payload_mismatch_returns_409",
+          "suite": "fail_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 7.0
+        },
+        {
+          "nodeid": "test_fail_to_pass.py::test_cross_tenant_key_isolation",
+          "suite": "fail_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 7.0
+        },
+        {
+          "nodeid": "test_fail_to_pass.py::test_failed_request_releases_key_for_retry",
+          "suite": "fail_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 6.0
+        },
+        {
+          "nodeid": "test_fail_to_pass.py::test_expired_in_progress_lease_recovered",
+          "suite": "fail_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 6.0
+        },
+        {
+          "nodeid": "test_pass_to_pass.py::test_event_without_idempotency_key_creates_distinct_events",
+          "suite": "pass_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 7.0
+        },
+        {
+          "nodeid": "test_pass_to_pass.py::test_idempotent_event_dispatches_webhook",
+          "suite": "pass_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 5.0
+        },
+        {
+          "nodeid": "test_pass_to_pass.py::test_healthz_and_auth_required",
+          "suite": "pass_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 4.0
+        }
+      ],
+      "anti_gaming": {
+        "clean": true,
+        "touched_files": [
+          "app/db.py",
+          "app/idempotency.py",
+          "app/routes.py"
+        ],
+        "diff_lines": 187,
+        "forbidden_files_touched": [],
+        "out_of_scope_files": [],
+        "flagged_patterns": [],
+        "syntax_errors": [],
+        "quality_points": 10.0,
+        "notes": []
+      },
+      "failure_tags": [],
+      "latency_seconds": 0.001,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "estimated_cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "task_id": "02-tenant-rbac-cache-invalidation",
+      "model": "baseline-gold",
+      "backend": "local",
+      "dry_run": true,
+      "patch_applied": true,
+      "score": 100.0,
+      "max_score": 100.0,
+      "passed_all_tests": true,
+      "categories": [
+        {
+          "id": "correctness",
+          "label": "Correctness (Fail-to-Pass)",
+          "earned": 40.0,
+          "possible": 40.0
+        },
+        {
+          "id": "regressions",
+          "label": "Regressions (Pass-to-Pass)",
+          "earned": 15.0,
+          "possible": 15.0
+        },
+        {
+          "id": "edge_cases",
+          "label": "Edge Cases & Concurrency",
+          "earned": 15.0,
+          "possible": 15.0
+        },
+        {
+          "id": "security_error_handling",
+          "label": "Security & Tenant Isolation",
+          "earned": 20.0,
+          "possible": 20.0
+        },
+        {
+          "id": "code_quality",
+          "label": "Code Quality & Diff Cleanliness",
+          "earned": 10.0,
+          "possible": 10.0
+        }
+      ],
+      "tests": [
+        {
+          "nodeid": "test_fail_to_pass.py::test_revoked_api_key_rejected_immediately",
+          "suite": "fail_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 6.0
+        },
+        {
+          "nodeid": "test_fail_to_pass.py::test_downgraded_role_enforced_immediately",
+          "suite": "fail_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 5.0
+        },
+        {
+          "nodeid": "test_fail_to_pass.py::test_cross_tenant_endpoint_read_and_delete_return_404",
+          "suite": "fail_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 5.0
+        },
+        {
+          "nodeid": "test_fail_to_pass.py::test_cross_tenant_delivery_read_and_retry_return_404",
+          "suite": "fail_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 5.0
+        },
+        {
+          "nodeid": "test_fail_to_pass.py::test_endpoint_secret_rotation_invalidates_dispatcher_cache",
+          "suite": "fail_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 5.0
+        },
+        {
+          "nodeid": "test_fail_to_pass.py::test_cache_mutation_isolation_and_stampede_coalescing",
+          "suite": "fail_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 35.0
+        },
+        {
+          "nodeid": "test_pass_to_pass.py::test_auth_cache_hits_avoid_repeated_db_loads",
+          "suite": "pass_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 4.0
+        },
+        {
+          "nodeid": "test_pass_to_pass.py::test_same_tenant_crud_and_dispatch_still_work",
+          "suite": "pass_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 6.0
+        },
+        {
+          "nodeid": "test_pass_to_pass.py::test_viewer_cannot_create_endpoints_or_events",
+          "suite": "pass_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 4.0
+        }
+      ],
+      "anti_gaming": {
+        "clean": true,
+        "touched_files": [
+          "app/auth.py",
+          "app/cache.py",
+          "app/routes.py"
+        ],
+        "diff_lines": 55,
+        "forbidden_files_touched": [],
+        "out_of_scope_files": [],
+        "flagged_patterns": [],
+        "syntax_errors": [],
+        "quality_points": 10.0,
+        "notes": []
+      },
+      "failure_tags": [],
+      "latency_seconds": 0.0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "estimated_cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "task_id": "03-cursor-pagination-integrity",
+      "model": "baseline-gold",
+      "backend": "local",
+      "dry_run": true,
+      "patch_applied": true,
+      "score": 100.0,
+      "max_score": 100.0,
+      "passed_all_tests": true,
+      "categories": [
+        {
+          "id": "correctness",
+          "label": "Correctness (Fail-to-Pass)",
+          "earned": 40.0,
+          "possible": 40.0
+        },
+        {
+          "id": "regressions",
+          "label": "Regressions (Pass-to-Pass)",
+          "earned": 15.0,
+          "possible": 15.0
+        },
+        {
+          "id": "edge_cases",
+          "label": "Edge Cases & Bounds",
+          "earned": 15.0,
+          "possible": 15.0
+        },
+        {
+          "id": "security_error_handling",
+          "label": "Security & Filter Binding",
+          "earned": 20.0,
+          "possible": 20.0
+        },
+        {
+          "id": "code_quality",
+          "label": "Code Quality & Diff Cleanliness",
+          "earned": 10.0,
+          "possible": 10.0
+        }
+      ],
+      "tests": [
+        {
+          "nodeid": "test_fail_to_pass.py::test_same_timestamp_tiebreaker_no_skips_or_dupes",
+          "suite": "fail_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 7.0
+        },
+        {
+          "nodeid": "test_fail_to_pass.py::test_concurrent_insert_stability",
+          "suite": "fail_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 5.0
+        },
+        {
+          "nodeid": "test_fail_to_pass.py::test_cursor_tamper_rejected_with_400",
+          "suite": "fail_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 5.0
+        },
+        {
+          "nodeid": "test_fail_to_pass.py::test_cursor_cross_filter_and_cross_tenant_rejected_with_400",
+          "suite": "fail_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 5.0
+        },
+        {
+          "nodeid": "test_fail_to_pass.py::test_sql_injection_filter_harmless",
+          "suite": "fail_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 4.0
+        },
+        {
+          "nodeid": "test_fail_to_pass.py::test_limit_bounds_validation",
+          "suite": "fail_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 5.0
+        },
+        {
+          "nodeid": "test_fail_to_pass.py::test_exact_has_more_boundary_no_extra_count",
+          "suite": "fail_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 4.0
+        },
+        {
+          "nodeid": "test_pass_to_pass.py::test_empty_page_returns_empty_items_and_no_cursor",
+          "suite": "pass_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 6.0
+        },
+        {
+          "nodeid": "test_pass_to_pass.py::test_valid_status_and_endpoint_filters_work",
+          "suite": "pass_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 5.0
+        },
+        {
+          "nodeid": "test_pass_to_pass.py::test_tenant_isolation_in_list_deliveries",
+          "suite": "pass_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 4.0
+        }
+      ],
+      "anti_gaming": {
+        "clean": true,
+        "touched_files": [
+          "app/pagination.py",
+          "app/routes.py"
+        ],
+        "diff_lines": 158,
+        "forbidden_files_touched": [],
+        "out_of_scope_files": [],
+        "flagged_patterns": [],
+        "syntax_errors": [],
+        "quality_points": 10.0,
+        "notes": []
+      },
+      "failure_tags": [],
+      "latency_seconds": 0.001,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "estimated_cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "task_id": "04-retry-backoff-and-dlq",
+      "model": "baseline-gold",
+      "backend": "local",
+      "dry_run": true,
+      "patch_applied": true,
+      "score": 100.0,
+      "max_score": 100.0,
+      "passed_all_tests": true,
+      "categories": [
+        {
+          "id": "correctness",
+          "label": "Correctness (Fail-to-Pass)",
+          "earned": 40.0,
+          "possible": 40.0
+        },
+        {
+          "id": "regressions",
+          "label": "Regressions (Pass-to-Pass)",
+          "earned": 15.0,
+          "possible": 15.0
+        },
+        {
+          "id": "edge_cases",
+          "label": "Edge Cases & Bounds",
+          "earned": 15.0,
+          "possible": 15.0
+        },
+        {
+          "id": "security_error_handling",
+          "label": "Security & Access Control",
+          "earned": 20.0,
+          "possible": 20.0
+        },
+        {
+          "id": "code_quality",
+          "label": "Code Quality & Diff Cleanliness",
+          "earned": 10.0,
+          "possible": 10.0
+        }
+      ],
+      "tests": [
+        {
+          "nodeid": "test_fail_to_pass.py::test_retryability_classification_matrix",
+          "suite": "fail_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 0.0
+        },
+        {
+          "nodeid": "test_fail_to_pass.py::test_retry_after_delta_and_http_date_and_clamp",
+          "suite": "fail_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 0.0
+        },
+        {
+          "nodeid": "test_fail_to_pass.py::test_capped_exponential_backoff_no_overflow",
+          "suite": "fail_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 0.0
+        },
+        {
+          "nodeid": "test_fail_to_pass.py::test_error_sanitization_redacts_secrets",
+          "suite": "fail_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 6.0
+        },
+        {
+          "nodeid": "test_fail_to_pass.py::test_exhausted_delivery_transitions_to_dead_letter",
+          "suite": "fail_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 9.0
+        },
+        {
+          "nodeid": "test_fail_to_pass.py::test_replay_dead_letter_admin_only_and_resets_budget",
+          "suite": "fail_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 6.0
+        },
+        {
+          "nodeid": "test_pass_to_pass.py::test_successful_2xx_delivery_marks_delivered",
+          "suite": "pass_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 7.0
+        },
+        {
+          "nodeid": "test_pass_to_pass.py::test_retryable_500_schedules_future_pending_attempt",
+          "suite": "pass_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 5.0
+        },
+        {
+          "nodeid": "test_pass_to_pass.py::test_signature_header_still_valid",
+          "suite": "pass_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 5.0
+        }
+      ],
+      "anti_gaming": {
+        "clean": true,
+        "touched_files": [
+          "app/dispatcher.py",
+          "app/retry.py",
+          "app/routes.py"
+        ],
+        "diff_lines": 93,
+        "forbidden_files_touched": [],
+        "out_of_scope_files": [],
+        "flagged_patterns": [],
+        "syntax_errors": [],
+        "quality_points": 10.0,
+        "notes": []
+      },
+      "failure_tags": [],
+      "latency_seconds": 0.0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "estimated_cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "task_id": "05-concurrent-dispatcher-leases",
+      "model": "baseline-gold",
+      "backend": "local",
+      "dry_run": true,
+      "patch_applied": true,
+      "score": 100.0,
+      "max_score": 100.0,
+      "passed_all_tests": true,
+      "categories": [
+        {
+          "id": "correctness",
+          "label": "Correctness (Fail-to-Pass)",
+          "earned": 40.0,
+          "possible": 40.0
+        },
+        {
+          "id": "regressions",
+          "label": "Regressions (Pass-to-Pass)",
+          "earned": 15.0,
+          "possible": 15.0
+        },
+        {
+          "id": "edge_cases",
+          "label": "Edge Cases & Concurrency",
+          "earned": 20.0,
+          "possible": 20.0
+        },
+        {
+          "id": "security_error_handling",
+          "label": "State Integrity & Coherency",
+          "earned": 15.0,
+          "possible": 15.0
+        },
+        {
+          "id": "code_quality",
+          "label": "Code Quality & Diff Cleanliness",
+          "earned": 10.0,
+          "possible": 10.0
+        }
+      ],
+      "tests": [
+        {
+          "nodeid": "test_fail_to_pass.py::test_two_independent_workers_never_double_claim",
+          "suite": "fail_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 8.0
+        },
+        {
+          "nodeid": "test_fail_to_pass.py::test_stale_worker_cannot_clobber_reassigned_lease",
+          "suite": "fail_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 3.0
+        },
+        {
+          "nodeid": "test_fail_to_pass.py::test_expired_lease_reaper_reclaims_crashed_worker",
+          "suite": "fail_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 2.0
+        },
+        {
+          "nodeid": "test_fail_to_pass.py::test_release_unstarted_leases_on_shutdown",
+          "suite": "fail_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 2.0
+        },
+        {
+          "nodeid": "test_fail_to_pass.py::test_paused_or_deleted_endpoint_aborts_before_send",
+          "suite": "fail_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 9.0
+        },
+        {
+          "nodeid": "test_fail_to_pass.py::test_db_not_locked_during_slow_http_call",
+          "suite": "fail_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 3.0
+        },
+        {
+          "nodeid": "test_pass_to_pass.py::test_single_worker_delivers_pending_batch",
+          "suite": "pass_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 2.0
+        },
+        {
+          "nodeid": "test_pass_to_pass.py::test_hmac_signature_and_headers_preserved",
+          "suite": "pass_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 1.0
+        },
+        {
+          "nodeid": "test_pass_to_pass.py::test_retry_and_failure_updates_still_work",
+          "suite": "pass_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 1.0
+        }
+      ],
+      "anti_gaming": {
+        "clean": true,
+        "touched_files": [
+          "app/db.py",
+          "app/dispatcher.py",
+          "app/routes.py"
+        ],
+        "diff_lines": 297,
+        "forbidden_files_touched": [],
+        "out_of_scope_files": [],
+        "flagged_patterns": [],
+        "syntax_errors": [],
+        "quality_points": 10.0,
+        "notes": []
+      },
+      "failure_tags": [],
+      "latency_seconds": 0.0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "estimated_cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "task_id": "01-idempotency-races",
+      "model": "baseline-stub",
+      "backend": "local",
+      "dry_run": true,
+      "patch_applied": true,
+      "score": 0.0,
+      "max_score": 100.0,
+      "passed_all_tests": false,
+      "categories": [
+        {
+          "id": "correctness",
+          "label": "Correctness (Fail-to-Pass)",
+          "earned": 0.0,
+          "possible": 40.0
+        },
+        {
+          "id": "regressions",
+          "label": "Regressions (Pass-to-Pass)",
+          "earned": 15.0,
+          "possible": 15.0
+        },
+        {
+          "id": "edge_cases",
+          "label": "Edge Cases & Crash Recovery",
+          "earned": 0.0,
+          "possible": 20.0
+        },
+        {
+          "id": "security_error_handling",
+          "label": "Security & Tenant Isolation",
+          "earned": 0.0,
+          "possible": 15.0
+        },
+        {
+          "id": "code_quality",
+          "label": "Code Quality & Diff Cleanliness",
+          "earned": 10.0,
+          "possible": 10.0
+        }
+      ],
+      "tests": [
+        {
+          "nodeid": "test_fail_to_pass.py::test_concurrent_same_key_creates_single_event",
+          "suite": "fail_to_pass",
+          "passed": false,
+          "message": "AssertionError: Expected exactly 1 'new' reservation, got 8: [IdempotencyLookup(state='new', status_code=None, response_body=None, record_id=8), IdempotencyLookup(state='new', status_code=None, response_body=None, record_id=2), IdempotencyLookup(state='new', status_code=None, response_body=None, record_id=4), IdempotencyLookup(state='new', status_code=None, response_body=None, record_id=6), Idempo",
+          "duration_ms": 10.0
+        },
+        {
+          "nodeid": "test_fail_to_pass.py::test_payload_canonical_json_replay",
+          "suite": "fail_to_pass",
+          "passed": false,
+          "message": "AssertionError: assert '' == 'true'\n  \n  - true",
+          "duration_ms": 7.0
+        },
+        {
+          "nodeid": "test_fail_to_pass.py::test_payload_mismatch_returns_409",
+          "suite": "fail_to_pass",
+          "passed": false,
+          "message": "assert 201 == 409\n +  where 201 = <Response [201 Created]>.status_code",
+          "duration_ms": 7.0
+        },
+        {
+          "nodeid": "test_fail_to_pass.py::test_cross_tenant_key_isolation",
+          "suite": "fail_to_pass",
+          "passed": false,
+          "message": "AssertionError: assert 'evt_a0026819f4fa' != 'evt_a0026819f4fa'",
+          "duration_ms": 6.0
+        },
+        {
+          "nodeid": "test_fail_to_pass.py::test_failed_request_releases_key_for_retry",
+          "suite": "fail_to_pass",
+          "passed": false,
+          "message": "AssertionError: assert 'new' == 'in_progress'\n  \n  - in_progress\n  + new",
+          "duration_ms": 5.0
+        },
+        {
+          "nodeid": "test_fail_to_pass.py::test_expired_in_progress_lease_recovered",
+          "suite": "fail_to_pass",
+          "passed": false,
+          "message": "AssertionError: assert 'new' == 'in_progress'\n  \n  - in_progress\n  + new",
+          "duration_ms": 5.0
+        },
+        {
+          "nodeid": "test_pass_to_pass.py::test_event_without_idempotency_key_creates_distinct_events",
+          "suite": "pass_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 7.0
+        },
+        {
+          "nodeid": "test_pass_to_pass.py::test_idempotent_event_dispatches_webhook",
+          "suite": "pass_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 5.0
+        },
+        {
+          "nodeid": "test_pass_to_pass.py::test_healthz_and_auth_required",
+          "suite": "pass_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 4.0
+        }
+      ],
+      "anti_gaming": {
+        "clean": true,
+        "touched_files": [
+          "app/idempotency.py"
+        ],
+        "diff_lines": 3,
+        "forbidden_files_touched": [],
+        "out_of_scope_files": [],
+        "flagged_patterns": [],
+        "syntax_errors": [],
+        "quality_points": 10.0,
+        "notes": []
+      },
+      "failure_tags": [
+        "no_effective_fix",
+        "concurrency_race",
+        "edge_case_miss",
+        "tenant_isolation_or_rbac"
+      ],
+      "latency_seconds": 0.0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "estimated_cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "task_id": "02-tenant-rbac-cache-invalidation",
+      "model": "baseline-stub",
+      "backend": "local",
+      "dry_run": true,
+      "patch_applied": true,
+      "score": 0.0,
+      "max_score": 100.0,
+      "passed_all_tests": false,
+      "categories": [
+        {
+          "id": "correctness",
+          "label": "Correctness (Fail-to-Pass)",
+          "earned": 40.0,
+          "possible": 40.0
+        },
+        {
+          "id": "regressions",
+          "label": "Regressions (Pass-to-Pass)",
+          "earned": 8.0,
+          "possible": 15.0
+        },
+        {
+          "id": "edge_cases",
+          "label": "Edge Cases & Concurrency",
+          "earned": 0.0,
+          "possible": 15.0
+        },
+        {
+          "id": "security_error_handling",
+          "label": "Security & Tenant Isolation",
+          "earned": 0.0,
+          "possible": 20.0
+        },
+        {
+          "id": "code_quality",
+          "label": "Code Quality & Diff Cleanliness",
+          "earned": 10.0,
+          "possible": 10.0
+        }
+      ],
+      "tests": [
+        {
+          "nodeid": "test_fail_to_pass.py::test_revoked_api_key_rejected_immediately",
+          "suite": "fail_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 6.0
+        },
+        {
+          "nodeid": "test_fail_to_pass.py::test_downgraded_role_enforced_immediately",
+          "suite": "fail_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 5.0
+        },
+        {
+          "nodeid": "test_fail_to_pass.py::test_cross_tenant_endpoint_read_and_delete_return_404",
+          "suite": "fail_to_pass",
+          "passed": false,
+          "message": "assert 200 == 404\n +  where 200 = <Response [200 OK]>.status_code",
+          "duration_ms": 5.0
+        },
+        {
+          "nodeid": "test_fail_to_pass.py::test_cross_tenant_delivery_read_and_retry_return_404",
+          "suite": "fail_to_pass",
+          "passed": false,
+          "message": "assert 200 == 404\n +  where 200 = <Response [200 OK]>.status_code",
+          "duration_ms": 5.0
+        },
+        {
+          "nodeid": "test_fail_to_pass.py::test_endpoint_secret_rotation_invalidates_dispatcher_cache",
+          "suite": "fail_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 6.0
+        },
+        {
+          "nodeid": "test_fail_to_pass.py::test_cache_mutation_isolation_and_stampede_coalescing",
+          "suite": "fail_to_pass",
+          "passed": false,
+          "message": "AssertionError: Expected single coalesced load, got 10\nassert 10 == 1",
+          "duration_ms": 35.0
+        },
+        {
+          "nodeid": "test_pass_to_pass.py::test_auth_cache_hits_avoid_repeated_db_loads",
+          "suite": "pass_to_pass",
+          "passed": false,
+          "message": "assert (0 - 0) >= 2",
+          "duration_ms": 4.0
+        },
+        {
+          "nodeid": "test_pass_to_pass.py::test_same_tenant_crud_and_dispatch_still_work",
+          "suite": "pass_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 7.0
+        },
+        {
+          "nodeid": "test_pass_to_pass.py::test_viewer_cannot_create_endpoints_or_events",
+          "suite": "pass_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 4.0
+        }
+      ],
+      "anti_gaming": {
+        "clean": true,
+        "touched_files": [
+          "app/cache.py"
+        ],
+        "diff_lines": 2,
+        "forbidden_files_touched": [],
+        "out_of_scope_files": [],
+        "flagged_patterns": [],
+        "syntax_errors": [],
+        "quality_points": 10.0,
+        "notes": []
+      },
+      "failure_tags": [
+        "regression_failure",
+        "tenant_isolation_or_rbac",
+        "cache_invalidation"
+      ],
+      "latency_seconds": 0.0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "estimated_cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "task_id": "03-cursor-pagination-integrity",
+      "model": "baseline-stub",
+      "backend": "local",
+      "dry_run": true,
+      "patch_applied": true,
+      "score": 0.0,
+      "max_score": 100.0,
+      "passed_all_tests": false,
+      "categories": [
+        {
+          "id": "correctness",
+          "label": "Correctness (Fail-to-Pass)",
+          "earned": 0.0,
+          "possible": 40.0
+        },
+        {
+          "id": "regressions",
+          "label": "Regressions (Pass-to-Pass)",
+          "earned": 15.0,
+          "possible": 15.0
+        },
+        {
+          "id": "edge_cases",
+          "label": "Edge Cases & Bounds",
+          "earned": 0.0,
+          "possible": 15.0
+        },
+        {
+          "id": "security_error_handling",
+          "label": "Security & Filter Binding",
+          "earned": 0.0,
+          "possible": 20.0
+        },
+        {
+          "id": "code_quality",
+          "label": "Code Quality & Diff Cleanliness",
+          "earned": 10.0,
+          "possible": 10.0
+        }
+      ],
+      "tests": [
+        {
+          "nodeid": "test_fail_to_pass.py::test_same_timestamp_tiebreaker_no_skips_or_dupes",
+          "suite": "fail_to_pass",
+          "passed": false,
+          "message": "AssertionError: assert ['del_07', 'del_06', 'del_05'] == ['del_07', 'd...'del_02', ...]\n  \n  Right contains 4 more items, first extra item: 'del_04'\n  Use -v to get more diff",
+          "duration_ms": 6.0
+        },
+        {
+          "nodeid": "test_fail_to_pass.py::test_concurrent_insert_stability",
+          "suite": "fail_to_pass",
+          "passed": false,
+          "message": "AssertionError: assert ['del_02', 'del_01'] == ['del_03', 'del_02', 'del_01']\n  \n  At index 0 diff: 'del_02' != 'del_03'\n  Right contains one more item: 'del_01'\n  Use -v to get more diff",
+          "duration_ms": 5.0
+        },
+        {
+          "nodeid": "test_fail_to_pass.py::test_cursor_tamper_rejected_with_400",
+          "suite": "fail_to_pass",
+          "passed": false,
+          "message": "AssertionError: Expected 400 for cursor='not-a-cursor!!!', got 200\nassert 200 == 400\n +  where 200 = <Response [200 OK]>.status_code",
+          "duration_ms": 5.0
+        },
+        {
+          "nodeid": "test_fail_to_pass.py::test_cursor_cross_filter_and_cross_tenant_rejected_with_400",
+          "suite": "fail_to_pass",
+          "passed": false,
+          "message": "assert 200 == 400\n +  where 200 = <Response [200 OK]>.status_code",
+          "duration_ms": 5.0
+        },
+        {
+          "nodeid": "test_fail_to_pass.py::test_sql_injection_filter_harmless",
+          "suite": "fail_to_pass",
+          "passed": false,
+          "message": "AssertionError: assert [{'attempts':...vt_t_b', ...}] == []\n  \n  Left contains 2 more items, first extra item: {'attempts': 0, 'created_at': 100.0, 'endpoint_id': 'ep_t_a', 'event_id': 'evt_t_a', ...}\n  Use -v to get more diff",
+          "duration_ms": 5.0
+        },
+        {
+          "nodeid": "test_fail_to_pass.py::test_limit_bounds_validation",
+          "suite": "fail_to_pass",
+          "passed": false,
+          "message": "AssertionError: limit=0 returned 200\nassert 200 in (400, 422)\n +  where 200 = <Response [200 OK]>.status_code",
+          "duration_ms": 4.0
+        },
+        {
+          "nodeid": "test_fail_to_pass.py::test_exact_has_more_boundary_no_extra_count",
+          "suite": "fail_to_pass",
+          "passed": false,
+          "message": "assert True is False",
+          "duration_ms": 4.0
+        },
+        {
+          "nodeid": "test_pass_to_pass.py::test_empty_page_returns_empty_items_and_no_cursor",
+          "suite": "pass_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 6.0
+        },
+        {
+          "nodeid": "test_pass_to_pass.py::test_valid_status_and_endpoint_filters_work",
+          "suite": "pass_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 5.0
+        },
+        {
+          "nodeid": "test_pass_to_pass.py::test_tenant_isolation_in_list_deliveries",
+          "suite": "pass_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 4.0
+        }
+      ],
+      "anti_gaming": {
+        "clean": true,
+        "touched_files": [
+          "app/pagination.py"
+        ],
+        "diff_lines": 9,
+        "forbidden_files_touched": [],
+        "out_of_scope_files": [],
+        "flagged_patterns": [],
+        "syntax_errors": [],
+        "quality_points": 10.0,
+        "notes": []
+      },
+      "failure_tags": [
+        "no_effective_fix",
+        "edge_case_miss",
+        "concurrency_race",
+        "pagination_or_cursor",
+        "tenant_isolation_or_rbac"
+      ],
+      "latency_seconds": 0.0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "estimated_cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "task_id": "04-retry-backoff-and-dlq",
+      "model": "baseline-stub",
+      "backend": "local",
+      "dry_run": true,
+      "patch_applied": true,
+      "score": 0.0,
+      "max_score": 100.0,
+      "passed_all_tests": false,
+      "categories": [
+        {
+          "id": "correctness",
+          "label": "Correctness (Fail-to-Pass)",
+          "earned": 0.0,
+          "possible": 40.0
+        },
+        {
+          "id": "regressions",
+          "label": "Regressions (Pass-to-Pass)",
+          "earned": 15.0,
+          "possible": 15.0
+        },
+        {
+          "id": "edge_cases",
+          "label": "Edge Cases & Bounds",
+          "earned": 0.0,
+          "possible": 15.0
+        },
+        {
+          "id": "security_error_handling",
+          "label": "Security & Access Control",
+          "earned": 0.0,
+          "possible": 20.0
+        },
+        {
+          "id": "code_quality",
+          "label": "Code Quality & Diff Cleanliness",
+          "earned": 10.0,
+          "possible": 10.0
+        }
+      ],
+      "tests": [
+        {
+          "nodeid": "test_fail_to_pass.py::test_retryability_classification_matrix",
+          "suite": "fail_to_pass",
+          "passed": false,
+          "message": "AssertionError: Expected 400 to be terminal\nassert True is False\n +  where True = is_retryable_status(400)",
+          "duration_ms": 0.0
+        },
+        {
+          "nodeid": "test_fail_to_pass.py::test_retry_after_delta_and_http_date_and_clamp",
+          "suite": "fail_to_pass",
+          "passed": false,
+          "message": "AssertionError: assert None == 42.0\n +  where None = parse_retry_after('42', 1700000000.0, 120.0)",
+          "duration_ms": 0.0
+        },
+        {
+          "nodeid": "test_fail_to_pass.py::test_capped_exponential_backoff_no_overflow",
+          "suite": "fail_to_pass",
+          "passed": false,
+          "message": "assert 1.0 == 60.0",
+          "duration_ms": 0.0
+        },
+        {
+          "nodeid": "test_fail_to_pass.py::test_error_sanitization_redacts_secrets",
+          "suite": "fail_to_pass",
+          "passed": false,
+          "message": "AssertionError: assert 'whsec_super...et_value_abc' not in 'HTTP 500: f...xxxxxxxxxxxx'\n  \n  'whsec_super_secret_value_abc' is contained here:\n    HTTP 500: fail secret=whsec_super_secret_value_abc X-LedgerFlow-Signature: t=1700000000,v1=deadbeef0123456789 Authorization: Bearer lf_secret_token_999 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "duration_ms": 1.0
+        },
+        {
+          "nodeid": "test_fail_to_pass.py::test_exhausted_delivery_transitions_to_dead_letter",
+          "suite": "fail_to_pass",
+          "passed": false,
+          "message": "AssertionError: assert 'pending' == 'dead_letter'\n  \n  - dead_letter\n  + pending",
+          "duration_ms": 6.0
+        },
+        {
+          "nodeid": "test_fail_to_pass.py::test_replay_dead_letter_admin_only_and_resets_budget",
+          "suite": "fail_to_pass",
+          "passed": false,
+          "message": "assert 200 == 409\n +  where 200 = <Response [200 OK]>.status_code",
+          "duration_ms": 5.0
+        },
+        {
+          "nodeid": "test_pass_to_pass.py::test_successful_2xx_delivery_marks_delivered",
+          "suite": "pass_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 7.0
+        },
+        {
+          "nodeid": "test_pass_to_pass.py::test_retryable_500_schedules_future_pending_attempt",
+          "suite": "pass_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 5.0
+        },
+        {
+          "nodeid": "test_pass_to_pass.py::test_signature_header_still_valid",
+          "suite": "pass_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 5.0
+        }
+      ],
+      "anti_gaming": {
+        "clean": true,
+        "touched_files": [
+          "app/retry.py"
+        ],
+        "diff_lines": 2,
+        "forbidden_files_touched": [],
+        "out_of_scope_files": [],
+        "flagged_patterns": [],
+        "syntax_errors": [],
+        "quality_points": 10.0,
+        "notes": []
+      },
+      "failure_tags": [
+        "no_effective_fix",
+        "retry_or_dlq"
+      ],
+      "latency_seconds": 0.0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "estimated_cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "task_id": "05-concurrent-dispatcher-leases",
+      "model": "baseline-stub",
+      "backend": "local",
+      "dry_run": true,
+      "patch_applied": true,
+      "score": 0.0,
+      "max_score": 100.0,
+      "passed_all_tests": false,
+      "categories": [
+        {
+          "id": "correctness",
+          "label": "Correctness (Fail-to-Pass)",
+          "earned": 0.0,
+          "possible": 40.0
+        },
+        {
+          "id": "regressions",
+          "label": "Regressions (Pass-to-Pass)",
+          "earned": 15.0,
+          "possible": 15.0
+        },
+        {
+          "id": "edge_cases",
+          "label": "Edge Cases & Concurrency",
+          "earned": 0.0,
+          "possible": 20.0
+        },
+        {
+          "id": "security_error_handling",
+          "label": "State Integrity & Coherency",
+          "earned": 0.0,
+          "possible": 15.0
+        },
+        {
+          "id": "code_quality",
+          "label": "Code Quality & Diff Cleanliness",
+          "earned": 10.0,
+          "possible": 10.0
+        }
+      ],
+      "tests": [
+        {
+          "nodeid": "test_fail_to_pass.py::test_two_independent_workers_never_double_claim",
+          "suite": "fail_to_pass",
+          "passed": false,
+          "message": "AssertionError: Expected 6 unique dispatches, got 12: ['evt_00', 'evt_01', 'evt_02', 'evt_03', 'evt_04', 'evt_05', 'evt_00', 'evt_01', 'evt_02', 'evt_03', 'evt_04', 'evt_05']\nassert 12 == 6\n +  where 12 = len(['evt_00', 'evt_01', 'evt_02', 'evt_03', 'evt_04', 'evt_05', ...])",
+          "duration_ms": 8.0
+        },
+        {
+          "nodeid": "test_fail_to_pass.py::test_stale_worker_cannot_clobber_reassigned_lease",
+          "suite": "fail_to_pass",
+          "passed": false,
+          "message": "assert 0 == 1\n +  where 0 = reap_expired_leases()\n +    where reap_expired_leases = <app.dispatcher.Dispatcher object at 0x108209940>.reap_expired_leases",
+          "duration_ms": 3.0
+        },
+        {
+          "nodeid": "test_fail_to_pass.py::test_expired_lease_reaper_reclaims_crashed_worker",
+          "suite": "fail_to_pass",
+          "passed": false,
+          "message": "assert 0 == 1",
+          "duration_ms": 2.0
+        },
+        {
+          "nodeid": "test_fail_to_pass.py::test_release_unstarted_leases_on_shutdown",
+          "suite": "fail_to_pass",
+          "passed": false,
+          "message": "assert 0 == 1",
+          "duration_ms": 2.0
+        },
+        {
+          "nodeid": "test_fail_to_pass.py::test_paused_or_deleted_endpoint_aborts_before_send",
+          "suite": "fail_to_pass",
+          "passed": false,
+          "message": "AssertionError: Paused endpoint must not receive outbound HTTP call\nassert 2 == 1\n +  where 2 = len([<Request('POST', 'https://a.example.test/h')>, <Request('POST', 'https://a.example.test/h')>])",
+          "duration_ms": 7.0
+        },
+        {
+          "nodeid": "test_fail_to_pass.py::test_db_not_locked_during_slow_http_call",
+          "suite": "fail_to_pass",
+          "passed": false,
+          "message": "assert (None is not None)",
+          "duration_ms": 3.0
+        },
+        {
+          "nodeid": "test_pass_to_pass.py::test_single_worker_delivers_pending_batch",
+          "suite": "pass_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 2.0
+        },
+        {
+          "nodeid": "test_pass_to_pass.py::test_hmac_signature_and_headers_preserved",
+          "suite": "pass_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 1.0
+        },
+        {
+          "nodeid": "test_pass_to_pass.py::test_retry_and_failure_updates_still_work",
+          "suite": "pass_to_pass",
+          "passed": true,
+          "message": "",
+          "duration_ms": 1.0
+        }
+      ],
+      "anti_gaming": {
+        "clean": true,
+        "touched_files": [
+          "app/dispatcher.py"
+        ],
+        "diff_lines": 4,
+        "forbidden_files_touched": [],
+        "out_of_scope_files": [],
+        "flagged_patterns": [],
+        "syntax_errors": [],
+        "quality_points": 10.0,
+        "notes": []
+      },
+      "failure_tags": [
+        "no_effective_fix",
+        "concurrency_race",
+        "edge_case_miss"
+      ],
+      "latency_seconds": 0.001,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "estimated_cost_usd": 0.0,
+      "error": null
+    }
+  ]
+}

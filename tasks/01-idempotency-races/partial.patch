@@ -1,0 +1,57 @@
+diff --git a/app/idempotency.py b/app/idempotency.py
+index af253de..8c33119 100644
+--- a/app/idempotency.py
++++ b/app/idempotency.py
+@@ -18,7 +18,9 @@ class IdempotencyLookup:
+ 
+ def compute_request_hash(event_type: str, payload: dict[str, Any], endpoint_ids: list[str] | None) -> str:
+     raw = json.dumps(
+-        {"event_type": event_type, "payload": payload, "endpoint_ids": endpoint_ids}
++        {"event_type": event_type, "payload": payload, "endpoint_ids": endpoint_ids},
++        sort_keys=True,
++        separators=(",", ":"),
+     )
+     return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+ 
+@@ -36,13 +38,15 @@ def reserve_key(
+         """
+         SELECT id, request_hash, status, response_status, response_body, locked_until
+         FROM idempotency_keys
+-        WHERE key = ?
++        WHERE tenant_id = ? AND key = ?
+         ORDER BY id DESC
+         LIMIT 1
+         """,
+-        (key,),
++        (tenant_id, key),
+     ).fetchone()
+ 
++    if row is not None and row["request_hash"] != request_hash:
++        return IdempotencyLookup(state="conflict", record_id=row["id"])
+     if row is not None and row["status"] == "completed" and row["response_body"]:
+         return IdempotencyLookup(
+             state="replay",
+diff --git a/app/routes.py b/app/routes.py
+index bb9ce32..1595bb9 100644
+--- a/app/routes.py
++++ b/app/routes.py
+@@ -270,8 +270,19 @@ async def ingest_event_route(
+             now=now,
+             lease_seconds=settings.idempotency_lease_seconds,
+         )
++        if lookup.state == "conflict":
++            raise HTTPException(
++                status_code=status.HTTP_409_CONFLICT,
++                detail="Idempotency-Key reused with a different request payload",
++            )
++        if lookup.state == "in_progress":
++            raise HTTPException(
++                status_code=status.HTTP_409_CONFLICT,
++                detail="A request with this Idempotency-Key is already in progress",
++            )
+         if lookup.state == "replay" and lookup.response_body is not None:
+             response.status_code = lookup.status_code or 200
++            response.headers["Idempotent-Replayed"] = "true"
+             return lookup.response_body
+ 
+     try:

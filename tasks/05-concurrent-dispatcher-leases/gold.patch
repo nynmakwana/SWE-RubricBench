@@ -1,0 +1,383 @@
+diff --git a/app/db.py b/app/db.py
+index 8ff50b3..41bd421 100644
+--- a/app/db.py
++++ b/app/db.py
+@@ -78,6 +78,8 @@ CREATE INDEX IF NOT EXISTS idx_deliveries_tenant_created
+     ON deliveries(tenant_id, created_at DESC, id DESC);
+ CREATE INDEX IF NOT EXISTS idx_deliveries_due
+     ON deliveries(status, next_attempt_at);
++CREATE INDEX IF NOT EXISTS idx_deliveries_lease
++    ON deliveries(status, lease_expires_at);
+ 
+ CREATE TABLE IF NOT EXISTS idempotency_keys (
+     id INTEGER PRIMARY KEY AUTOINCREMENT,
+diff --git a/app/dispatcher.py b/app/dispatcher.py
+index 56e5bc4..c6daba0 100644
+--- a/app/dispatcher.py
++++ b/app/dispatcher.py
+@@ -1,5 +1,6 @@
+ from __future__ import annotations
+ 
++import asyncio
+ import hashlib
+ import hmac
+ import json
+@@ -23,7 +24,7 @@ def sign_payload(secret: str, timestamp: int, body: bytes) -> str:
+ 
+ 
+ class Dispatcher:
+-    """Async webhook delivery worker with pluggable HTTP transport."""
++    """Async webhook delivery worker with atomic SQLite leases and fencing tokens."""
+ 
+     def __init__(
+         self,
+@@ -52,56 +53,120 @@ class Dispatcher:
+ 
+         return await self.cache.get_or_load(cache_key, _load)
+ 
+-    def _claim_due_deliveries(self, limit: int) -> list[dict[str, Any]]:
++    def _fetch_endpoint_fresh(self, endpoint_id: str) -> dict[str, Any] | None:
++        row = self.db.connect().execute(
++            "SELECT id, tenant_id, url, secret, active, updated_at FROM endpoints WHERE id = ?",
++            (endpoint_id,),
++        ).fetchone()
++        return dict(row) if row is not None else None
++
++    def reap_expired_leases(self) -> int:
+         now = self.settings.clock()
+-        conn = self.db.connect()
+-        rows = conn.execute(
+-            """
+-            SELECT id, tenant_id, event_id, endpoint_id, attempts, max_attempts, status
+-            FROM deliveries
+-            WHERE status = 'pending' AND next_attempt_at <= ?
+-            ORDER BY next_attempt_at ASC, created_at ASC
+-            LIMIT ?
+-            """,
+-            (now, limit),
+-        ).fetchall()
+-        claimed: list[dict[str, Any]] = []
+-        for row in rows:
+-            token = uuid.uuid4().hex
+-            conn.execute(
++        with self.db.transaction(immediate=True) as conn:
++            cur = conn.execute(
+                 """
+                 UPDATE deliveries
+-                SET status = 'delivering',
+-                    lease_owner = ?,
+-                    lease_token = ?,
++                SET status = 'pending',
++                    lease_owner = NULL,
++                    lease_token = NULL,
++                    lease_expires_at = NULL,
+                     updated_at = ?
+-                WHERE id = ?
++                WHERE status = 'delivering'
++                  AND lease_expires_at IS NOT NULL
++                  AND lease_expires_at <= ?
+                 """,
+-                (self.worker_id, token, now, row["id"]),
++                (now, now),
+             )
+-            item = dict(row)
+-            item["lease_token"] = token
+-            claimed.append(item)
++            return cur.rowcount
++
++    def _claim_due_deliveries(self, limit: int) -> list[dict[str, Any]]:
++        self.reap_expired_leases()
++        now = self.settings.clock()
++        expires_at = now + self.settings.lease_duration_seconds
++        claimed: list[dict[str, Any]] = []
++        with self.db.transaction(immediate=True) as conn:
++            rows = conn.execute(
++                """
++                SELECT id, tenant_id, event_id, endpoint_id, attempts, max_attempts, status
++                FROM deliveries
++                WHERE status = 'pending' AND next_attempt_at <= ?
++                ORDER BY next_attempt_at ASC, created_at ASC, id ASC
++                LIMIT ?
++                """,
++                (now, limit),
++            ).fetchall()
++            for row in rows:
++                token = uuid.uuid4().hex
++                cur = conn.execute(
++                    """
++                    UPDATE deliveries
++                    SET status = 'delivering',
++                        lease_owner = ?,
++                        lease_token = ?,
++                        lease_expires_at = ?,
++                        updated_at = ?
++                    WHERE id = ? AND status = 'pending' AND next_attempt_at <= ?
++                    """,
++                    (self.worker_id, token, expires_at, now, row["id"], now),
++                )
++                if cur.rowcount == 1:
++                    item = dict(row)
++                    item["lease_token"] = token
++                    item["lease_expires_at"] = expires_at
++                    claimed.append(item)
+         return claimed
+ 
++    def release_unstarted(self, deliveries: list[dict[str, Any]]) -> int:
++        if not deliveries:
++            return 0
++        now = self.settings.clock()
++        released = 0
++        with self.db.transaction(immediate=True) as conn:
++            for item in deliveries:
++                token = item.get("lease_token")
++                if not token:
++                    continue
++                cur = conn.execute(
++                    """
++                    UPDATE deliveries
++                    SET status = 'pending',
++                        lease_owner = NULL,
++                        lease_token = NULL,
++                        lease_expires_at = NULL,
++                        updated_at = ?
++                    WHERE id = ? AND status = 'delivering' AND lease_token = ?
++                    """,
++                    (now, item["id"], token),
++                )
++                released += cur.rowcount
++        return released
++
+     async def deliver_one(self, delivery: dict[str, Any]) -> bool:
+         now = self.settings.clock()
+-        conn = self.db.connect()
+-        endpoint = await self.get_endpoint_config(delivery["endpoint_id"])
+-        event_row = conn.execute(
++        lease_token = delivery.get("lease_token")
++        endpoint = self._fetch_endpoint_fresh(delivery["endpoint_id"])
++        event_row = self.db.connect().execute(
+             "SELECT id, event_type, payload_json, created_at FROM events WHERE id = ?",
+             (delivery["event_id"],),
+         ).fetchone()
+ 
+-        if endpoint is None or event_row is None:
+-            conn.execute(
+-                """
+-                UPDATE deliveries
+-                SET status = 'failed', last_error = 'Missing endpoint or event', updated_at = ?
+-                WHERE id = ?
+-                """,
+-                (now, delivery["id"]),
+-            )
++        if endpoint is None or not bool(endpoint["active"]) or event_row is None:
++            await self.cache.invalidate(f"{ENDPOINT_CACHE_PREFIX}{delivery['endpoint_id']}")
++            reason = "Endpoint deleted or inactive" if event_row is not None else "Missing event"
++            with self.db.transaction(immediate=True) as conn:
++                conn.execute(
++                    """
++                    UPDATE deliveries
++                    SET status = 'failed',
++                        last_error = ?,
++                        lease_owner = NULL,
++                        lease_token = NULL,
++                        lease_expires_at = NULL,
++                        updated_at = ?
++                    WHERE id = ? AND lease_token = ?
++                    """,
++                    (reason, now, delivery["id"], lease_token),
++                )
+             return False
+ 
+         body_bytes = json.dumps(
+@@ -143,90 +208,99 @@ class Dispatcher:
+                 succeeded = True
+             else:
+                 error_msg = sanitize_error_message(
+-                    f"HTTP {status_code}: {response.text} (secret={endpoint['secret']})",
+-                    [endpoint["secret"]],
++                    f"HTTP {status_code}: {response.text}",
++                    [endpoint["secret"], signature],
+                 )
+         except Exception as exc:
+             error_msg = sanitize_error_message(
+-                f"{type(exc).__name__}: {exc} (headers={headers})",
+-                [endpoint["secret"]],
++                f"{type(exc).__name__}: {exc}",
++                [endpoint["secret"], signature],
+             )
+ 
+         finish_time = self.settings.clock()
+         attempts = int(delivery["attempts"]) + 1
+         max_attempts = int(delivery["max_attempts"])
+ 
+-        if succeeded:
+-            conn.execute(
+-                """
+-                UPDATE deliveries
+-                SET status = 'delivered',
+-                    attempts = ?,
+-                    last_status_code = ?,
+-                    last_error = NULL,
+-                    lease_owner = NULL,
+-                    lease_token = NULL,
+-                    lease_expires_at = NULL,
+-                    updated_at = ?
+-                WHERE id = ?
+-                """,
+-                (attempts, status_code, finish_time, delivery["id"]),
+-            )
+-            return True
+-
+-        if is_retryable_status(status_code) and attempts < max_attempts:
+-            delay = compute_backoff_seconds(
+-                attempt=attempts,
+-                base_backoff=self.settings.base_backoff_seconds,
+-                max_backoff=self.settings.max_backoff_seconds,
+-                jitter=self.settings.jitter,
+-                retry_after_header=retry_after,
+-                now=finish_time,
+-            )
+-            conn.execute(
+-                """
+-                UPDATE deliveries
+-                SET status = 'pending',
+-                    attempts = ?,
+-                    next_attempt_at = ?,
+-                    last_status_code = ?,
+-                    last_error = ?,
+-                    lease_owner = NULL,
+-                    lease_token = NULL,
+-                    lease_expires_at = NULL,
+-                    updated_at = ?
+-                WHERE id = ?
+-                """,
+-                (attempts, finish_time + delay, status_code, error_msg, finish_time, delivery["id"]),
+-            )
+-        else:
+-            conn.execute(
+-                """
+-                UPDATE deliveries
+-                SET status = 'failed',
+-                    attempts = ?,
+-                    last_status_code = ?,
+-                    last_error = ?,
+-                    lease_owner = NULL,
+-                    lease_token = NULL,
+-                    lease_expires_at = NULL,
+-                    updated_at = ?
+-                WHERE id = ?
+-                """,
+-                (attempts, status_code, error_msg, finish_time, delivery["id"]),
+-            )
++        with self.db.transaction(immediate=True) as conn:
++            if succeeded:
++                cur = conn.execute(
++                    """
++                    UPDATE deliveries
++                    SET status = 'delivered',
++                        attempts = ?,
++                        last_status_code = ?,
++                        last_error = NULL,
++                        lease_owner = NULL,
++                        lease_token = NULL,
++                        lease_expires_at = NULL,
++                        updated_at = ?
++                    WHERE id = ? AND lease_token = ?
++                    """,
++                    (attempts, status_code, finish_time, delivery["id"], lease_token),
++                )
++                return cur.rowcount == 1
++
++            if is_retryable_status(status_code) and attempts < max_attempts:
++                delay = compute_backoff_seconds(
++                    attempt=attempts,
++                    base_backoff=self.settings.base_backoff_seconds,
++                    max_backoff=self.settings.max_backoff_seconds,
++                    jitter=self.settings.jitter,
++                    retry_after_header=retry_after,
++                    now=finish_time,
++                )
++                conn.execute(
++                    """
++                    UPDATE deliveries
++                    SET status = 'pending',
++                        attempts = ?,
++                        next_attempt_at = ?,
++                        last_status_code = ?,
++                        last_error = ?,
++                        lease_owner = NULL,
++                        lease_token = NULL,
++                        lease_expires_at = NULL,
++                        updated_at = ?
++                    WHERE id = ? AND lease_token = ?
++                    """,
++                    (
++                        attempts,
++                        finish_time + delay,
++                        status_code,
++                        error_msg,
++                        finish_time,
++                        delivery["id"],
++                        lease_token,
++                    ),
++                )
++            else:
++                conn.execute(
++                    """
++                    UPDATE deliveries
++                    SET status = 'failed',
++                        attempts = ?,
++                        last_status_code = ?,
++                        last_error = ?,
++                        lease_owner = NULL,
++                        lease_token = NULL,
++                        lease_expires_at = NULL,
++                        updated_at = ?
++                    WHERE id = ? AND lease_token = ?
++                    """,
++                    (attempts, status_code, error_msg, finish_time, delivery["id"], lease_token),
++                )
+         return False
+ 
+     async def run_once(self, batch_size: int = 10) -> int:
+         claimed = self._claim_due_deliveries(batch_size)
+         processed = 0
+-        for delivery in claimed:
+-            await self.deliver_one(delivery)
+-            processed += 1
++        for idx, delivery in enumerate(claimed):
++            try:
++                await self.deliver_one(delivery)
++                processed += 1
++            except asyncio.CancelledError:
++                remaining = claimed[idx + 1 :]
++                if remaining:
++                    self.release_unstarted(remaining)
++                raise
+         return processed
+-
+-    def reap_expired_leases(self) -> int:
+-        return 0
+-
+-    def release_unstarted(self, deliveries: list[dict[str, Any]]) -> int:
+-        return 0
+diff --git a/app/routes.py b/app/routes.py
+index bb9ce32..cd1580e 100644
+--- a/app/routes.py
++++ b/app/routes.py
+@@ -11,6 +11,7 @@ from .auth import insert_api_key, require_roles
+ from .cache import AsyncTTLCache
+ from .config import Settings
+ from .db import Database
++from .dispatcher import ENDPOINT_CACHE_PREFIX
+ from .idempotency import complete_key, compute_request_hash, release_key, reserve_key
+ from .models import (
+     ApiKeyCreate,
+@@ -242,6 +243,8 @@ async def delete_endpoint_route(
+         if row is None:
+             raise HTTPException(status_code=404, detail="Endpoint not found")
+         conn.execute("DELETE FROM endpoints WHERE id = ?", (endpoint_id,))
++    cache: AsyncTTLCache = request.app.state.cache
++    await cache.invalidate(f"{ENDPOINT_CACHE_PREFIX}{endpoint_id}")
+     return Response(status_code=status.HTTP_204_NO_CONTENT)
+ 
+ 

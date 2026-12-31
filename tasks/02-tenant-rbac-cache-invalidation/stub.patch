@@ -1,0 +1,13 @@
+diff --git a/app/cache.py b/app/cache.py
+index dc92d51..94f72f4 100644
+--- a/app/cache.py
++++ b/app/cache.py
+@@ -20,7 +20,7 @@ class AsyncTTLCache:
+         default_ttl: float = 60.0,
+         clock: Callable[[], float] = default_clock,
+     ) -> None:
+-        self.default_ttl = default_ttl
++        self.default_ttl = 0.0
+         self._clock = clock
+         self._store: dict[str, _CacheEntry] = {}
+         self.hits = 0

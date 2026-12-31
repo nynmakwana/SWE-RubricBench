@@ -1,0 +1,77 @@
+name: Verify SWE-RubricBench Tasks
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  verify-local-rubrics:
+    name: Verify rubrics, gold=100, partial, stub=0 (local)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r fixture/requirements.txt
+
+      - name: Validate fixture baseline tests
+        run: |
+          PYTHONPATH=fixture pytest -q fixture/tests/test_baseline.py
+
+      - name: Verify all tasks (gold=100, partial in range, stub<=10)
+        run: |
+          python -m harness.runner --dry-run --backend local --verify-ci \
+            --json-out /tmp/swe-rb-results.json \
+            --md-out /tmp/swe-rb-results.md
+
+      - name: Upload dry-run report artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: swe-rubricbench-dry-run-report
+          path: |
+            /tmp/swe-rb-results.json
+            /tmp/swe-rb-results.md
+
+  verify-docker-sandboxes:
+    name: Verify isolated offline Docker sandbox (${{ matrix.task }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        task:
+          - 01-idempotency-races
+          - 02-tenant-rbac-cache-invalidation
+          - 03-cursor-pagination-integrity
+          - 04-retry-backoff-and-dlq
+          - 05-concurrent-dispatcher-leases
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install harness dependencies
+        run: pip install pydantic>=2.7 httpx==0.28.1
+
+      - name: Build pinned task sandbox image
+        run: |
+          docker build -t swe-rb-${{ matrix.task }}:latest \
+            -f tasks/${{ matrix.task }}/Dockerfile .
+
+      - name: Verify gold.patch == 100 and stub.patch <= 10 offline
+        run: |
+          python -m harness.runner \
+            --models gold,stub \
+            --tasks ${{ matrix.task }} \
+            --backend docker \
+            --verify-ci \
+            --json-out /tmp/${{ matrix.task }}.json \
+            --md-out /tmp/${{ matrix.task }}.md

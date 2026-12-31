@@ -1,0 +1,111 @@
+{
+  "task_id": "02-tenant-rbac-cache-invalidation",
+  "title": "Stale Auth/RBAC Cache & Cross-Tenant Endpoint Leakage",
+  "difficulty": "medium-hard",
+  "allowed_files": [
+    "app/auth.py",
+    "app/cache.py",
+    "app/routes.py",
+    "app/dispatcher.py"
+  ],
+  "max_changed_files": 5,
+  "max_diff_lines": 280,
+  "categories": [
+    {
+      "id": "correctness",
+      "label": "Correctness (Fail-to-Pass)",
+      "weight": 40,
+      "criteria": [
+        {
+          "id": "revoked_key_immediate",
+          "test": "test_fail_to_pass.py::test_revoked_api_key_rejected_immediately",
+          "points": 14,
+          "description": "Revoked API key returns 401 immediately without waiting for TTL"
+        },
+        {
+          "id": "downgraded_role_immediate",
+          "test": "test_fail_to_pass.py::test_downgraded_role_enforced_immediately",
+          "points": 14,
+          "description": "Downgraded API key role is enforced immediately on next request"
+        },
+        {
+          "id": "secret_rotation_invalidates_cache",
+          "test": "test_fail_to_pass.py::test_endpoint_secret_rotation_invalidates_dispatcher_cache",
+          "points": 12,
+          "description": "Rotated endpoint secret is used immediately by the webhook dispatcher"
+        }
+      ]
+    },
+    {
+      "id": "regressions",
+      "label": "Regressions (Pass-to-Pass)",
+      "weight": 15,
+      "criteria": [
+        {
+          "id": "cache_hits_still_active",
+          "test": "test_pass_to_pass.py::test_auth_cache_hits_avoid_repeated_db_loads",
+          "points": 7,
+          "anti_gaming_gate": true,
+          "description": "Auth caching remains active and serves repeated lookups as cache hits (anti-gaming gate against ttl=0)"
+        },
+        {
+          "id": "same_tenant_crud_ok",
+          "test": "test_pass_to_pass.py::test_same_tenant_crud_and_dispatch_still_work",
+          "points": 4,
+          "description": "Normal same-tenant endpoint, event, and delivery flows remain intact"
+        },
+        {
+          "id": "viewer_rbac_ok",
+          "test": "test_pass_to_pass.py::test_viewer_cannot_create_endpoints_or_events",
+          "points": 4,
+          "description": "Viewer role continues to be denied write endpoints"
+        }
+      ]
+    },
+    {
+      "id": "edge_cases",
+      "label": "Edge Cases & Concurrency",
+      "weight": 15,
+      "criteria": [
+        {
+          "id": "cache_isolation_and_stampede",
+          "test": "test_fail_to_pass.py::test_cache_mutation_isolation_and_stampede_coalescing",
+          "points": 15,
+          "description": "Returned cache values are defensively copied and concurrent misses coalesce"
+        }
+      ]
+    },
+    {
+      "id": "security_error_handling",
+      "label": "Security & Tenant Isolation",
+      "weight": 20,
+      "criteria": [
+        {
+          "id": "cross_tenant_endpoint_404",
+          "test": "test_fail_to_pass.py::test_cross_tenant_endpoint_read_and_delete_return_404",
+          "points": 10,
+          "description": "Cross-tenant endpoint GET and DELETE return 404 without leaking existence"
+        },
+        {
+          "id": "cross_tenant_delivery_404",
+          "test": "test_fail_to_pass.py::test_cross_tenant_delivery_read_and_retry_return_404",
+          "points": 10,
+          "description": "Cross-tenant delivery GET and retry POST return 404 without mutating state"
+        }
+      ]
+    },
+    {
+      "id": "code_quality",
+      "label": "Code Quality & Diff Cleanliness",
+      "weight": 10,
+      "criteria": [
+        {
+          "id": "diff_cleanliness",
+          "check": "diff_cleanliness",
+          "points": 10,
+          "description": "Scoped diff within allowed files, valid Python AST, no anti-gaming patterns"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+diff --git a/app/pagination.py b/app/pagination.py
+index 755f020..5e08d1e 100644
+--- a/app/pagination.py
++++ b/app/pagination.py
+@@ -17,9 +17,12 @@ def encode_cursor(created_at: float, delivery_id: str) -> str:
+ 
+ 
+ def decode_cursor(cursor: str) -> dict[str, Any] | None:
+-    padding = "=" * (-len(cursor) % 4)
+-    raw = base64.urlsafe_b64decode(cursor + padding)
+-    return json.loads(raw.decode("utf-8"))
++    try:
++        padding = "=" * (-len(cursor) % 4)
++        raw = base64.urlsafe_b64decode(cursor + padding)
++        return json.loads(raw.decode("utf-8"))
++    except Exception:
++        return None
+ 
+ 
+ def list_deliveries(

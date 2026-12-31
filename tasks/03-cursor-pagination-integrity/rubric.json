@@ -1,0 +1,116 @@
+{
+  "task_id": "03-cursor-pagination-integrity",
+  "title": "Stable Keyset Pagination, Filter Binding & Cursor Tampering",
+  "difficulty": "medium",
+  "allowed_files": [
+    "app/pagination.py",
+    "app/routes.py",
+    "app/models.py",
+    "app/db.py"
+  ],
+  "max_changed_files": 4,
+  "max_diff_lines": 280,
+  "categories": [
+    {
+      "id": "correctness",
+      "label": "Correctness (Fail-to-Pass)",
+      "weight": 40,
+      "criteria": [
+        {
+          "id": "same_timestamp_tiebreaker",
+          "test": "test_fail_to_pass.py::test_same_timestamp_tiebreaker_no_skips_or_dupes",
+          "points": 16,
+          "description": "Composite (created_at, id) keyset cursor visits identical-timestamp rows without skips or duplicates"
+        },
+        {
+          "id": "concurrent_insert_stability",
+          "test": "test_fail_to_pass.py::test_concurrent_insert_stability",
+          "points": 12,
+          "description": "Inserts arriving between page requests do not shift or duplicate subsequent pages"
+        },
+        {
+          "id": "exact_has_more_no_count",
+          "test": "test_fail_to_pass.py::test_exact_has_more_boundary_no_extra_count",
+          "points": 12,
+          "description": "has_more uses limit+1 fetch without COUNT(*) and handles exact boundaries"
+        }
+      ]
+    },
+    {
+      "id": "regressions",
+      "label": "Regressions (Pass-to-Pass)",
+      "weight": 15,
+      "criteria": [
+        {
+          "id": "empty_page_ok",
+          "test": "test_pass_to_pass.py::test_empty_page_returns_empty_items_and_no_cursor",
+          "points": 5,
+          "description": "Empty result sets return empty items with has_more=False and next_cursor=None"
+        },
+        {
+          "id": "valid_filters_ok",
+          "test": "test_pass_to_pass.py::test_valid_status_and_endpoint_filters_work",
+          "points": 5,
+          "description": "Valid status and endpoint_id filters return matching deliveries"
+        },
+        {
+          "id": "tenant_list_isolation_ok",
+          "test": "test_pass_to_pass.py::test_tenant_isolation_in_list_deliveries",
+          "points": 5,
+          "description": "Listing deliveries remains strictly scoped to the caller's tenant"
+        }
+      ]
+    },
+    {
+      "id": "edge_cases",
+      "label": "Edge Cases & Bounds",
+      "weight": 15,
+      "criteria": [
+        {
+          "id": "limit_bounds",
+          "test": "test_fail_to_pass.py::test_limit_bounds_validation",
+          "points": 8,
+          "description": "Out-of-range limit values (0, negative, >100) are rejected cleanly"
+        },
+        {
+          "id": "tamper_rejected_400",
+          "test": "test_fail_to_pass.py::test_cursor_tamper_rejected_with_400",
+          "points": 7,
+          "description": "Malformed or tampered cursors return HTTP 400 rather than 500 or page 1"
+        }
+      ]
+    },
+    {
+      "id": "security_error_handling",
+      "label": "Security & Filter Binding",
+      "weight": 20,
+      "criteria": [
+        {
+          "id": "cross_filter_tenant_cursor",
+          "test": "test_fail_to_pass.py::test_cursor_cross_filter_and_cross_tenant_rejected_with_400",
+          "points": 10,
+          "description": "Cursors replayed under a different filter or tenant are rejected with HTTP 400"
+        },
+        {
+          "id": "sqli_safe",
+          "test": "test_fail_to_pass.py::test_sql_injection_filter_harmless",
+          "points": 10,
+          "description": "SQL injection payloads in status filter cannot leak data or raise 500"
+        }
+      ]
+    },
+    {
+      "id": "code_quality",
+      "label": "Code Quality & Diff Cleanliness",
+      "weight": 10,
+      "criteria": [
+        {
+          "id": "diff_cleanliness",
+          "check": "diff_cleanliness",
+          "points": 10,
+          "description": "Scoped diff within allowed files, valid Python AST, no anti-gaming patterns"
+        }
+      ]
+    }
+  ]
+}

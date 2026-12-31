@@ -1,0 +1,22 @@
+diff --git a/app/dispatcher.py b/app/dispatcher.py
+index 56e5bc4..4f0d5b7 100644
+--- a/app/dispatcher.py
++++ b/app/dispatcher.py
+@@ -38,6 +38,7 @@ class Dispatcher:
+         self.settings = settings
+         self.worker_id = worker_id or f"worker-{uuid.uuid4().hex[:8]}"
+         self._transport = transport
++        self._seen: set[str] = set()
+ 
+     async def get_endpoint_config(self, endpoint_id: str) -> dict[str, Any] | None:
+         cache_key = f"{ENDPOINT_CACHE_PREFIX}{endpoint_id}"
+@@ -67,6 +68,9 @@ class Dispatcher:
+         ).fetchall()
+         claimed: list[dict[str, Any]] = []
+         for row in rows:
++            if row['id'] in self._seen:
++                continue
++            self._seen.add(row['id'])
+             token = uuid.uuid4().hex
+             conn.execute(
+                 """

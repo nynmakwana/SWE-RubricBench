@@ -1,0 +1,67 @@
+diff --git a/app/dispatcher.py b/app/dispatcher.py
+index 56e5bc4..72c6ee4 100644
+--- a/app/dispatcher.py
++++ b/app/dispatcher.py
+@@ -54,34 +54,37 @@ class Dispatcher:
+ 
+     def _claim_due_deliveries(self, limit: int) -> list[dict[str, Any]]:
+         now = self.settings.clock()
+-        conn = self.db.connect()
+-        rows = conn.execute(
+-            """
+-            SELECT id, tenant_id, event_id, endpoint_id, attempts, max_attempts, status
+-            FROM deliveries
+-            WHERE status = 'pending' AND next_attempt_at <= ?
+-            ORDER BY next_attempt_at ASC, created_at ASC
+-            LIMIT ?
+-            """,
+-            (now, limit),
+-        ).fetchall()
++        expires_at = now + self.settings.lease_duration_seconds
+         claimed: list[dict[str, Any]] = []
+-        for row in rows:
+-            token = uuid.uuid4().hex
+-            conn.execute(
++        with self.db.transaction(immediate=True) as conn:
++            rows = conn.execute(
+                 """
+-                UPDATE deliveries
+-                SET status = 'delivering',
+-                    lease_owner = ?,
+-                    lease_token = ?,
+-                    updated_at = ?
+-                WHERE id = ?
++                SELECT id, tenant_id, event_id, endpoint_id, attempts, max_attempts, status
++                FROM deliveries
++                WHERE status = 'pending' AND next_attempt_at <= ?
++                ORDER BY next_attempt_at ASC, created_at ASC
++                LIMIT ?
+                 """,
+-                (self.worker_id, token, now, row["id"]),
+-            )
+-            item = dict(row)
+-            item["lease_token"] = token
+-            claimed.append(item)
++                (now, limit),
++            ).fetchall()
++            for row in rows:
++                token = uuid.uuid4().hex
++                cur = conn.execute(
++                    """
++                    UPDATE deliveries
++                    SET status = 'delivering',
++                        lease_owner = ?,
++                        lease_token = ?,
++                        lease_expires_at = ?,
++                        updated_at = ?
++                    WHERE id = ? AND status = 'pending'
++                    """,
++                    (self.worker_id, token, expires_at, now, row["id"]),
++                )
++                if cur.rowcount == 1:
++                    item = dict(row)
++                    item["lease_token"] = token
++                    claimed.append(item)
+         return claimed
+ 
+     async def deliver_one(self, delivery: dict[str, Any]) -> bool:
