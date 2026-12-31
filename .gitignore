@@ -13,6 +13,11 @@ venv/
 .env.*
 !.env.example
 
+# Local archived case-study dumps
+results/case_study/
+results/case_study.json
+results/case_study.md
+
 # macOS / editor
 .DS_Store
 .vscode/

@@ -130,11 +130,16 @@ def response_to_patch(text: str) -> str:
     if not matches:
         return extract_unified_diff(text)
 
-    diffs: list[str] = []
+    # Last-write-wins deduplication: models sometimes self-correct inline and re-emit a file.
+    deduped: dict[str, str] = {}
     for raw_path, new_content in matches:
         rel = raw_path.strip().replace("\\", "/")
         if rel.startswith("fixture/"):
             rel = rel[len("fixture/") :]
+        deduped[rel] = new_content
+
+    diffs: list[str] = []
+    for rel, new_content in deduped.items():
         # Keep forbidden paths verbatim in patch header so grader anti-gaming flags them cleanly.
         target = REPO_ROOT / "fixture" / rel
         if rel.startswith("/") or ".." in rel.split("/") or not target.exists():

@@ -1,5 +1,8 @@
 # SWE-RubricBench
 
+[![Verify SWE-RubricBench Tasks](https://github.com/nynmakwana/SWE-RubricBench/actions/workflows/verify-tasks.yml/badge.svg)](https://github.com/nynmakwana/SWE-RubricBench/actions/workflows/verify-tasks.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+
 A small, deeply hand-crafted, long-horizon software engineering evaluation benchmark modeled after research SWE evals — pairing **SWE-bench-style isolated patch grading** with **weighted 0–100 numerical rubrics**, anti-gaming gates, and structured failure taxonomy reporting.
 
 > Binary `pass@1` hides the difference between a model that writes zero working code (`0/100`) and a model that fixes 75% of a distributed systems ticket while missing a subtle HMAC cursor-binding check (`75/100`). **SWE-RubricBench** exposes that signal cleanly.
@@ -100,7 +103,7 @@ Failures are automatically classified into structured tags in `results/results.j
 
 ## Live Cross-Family Results & Calibration
 
-See [RESULTS.md](RESULTS.md) for the full leaderboard, category breakdown, and failure taxonomy (`results/results.json` for machine-readable output).
+See [RESULTS.md](RESULTS.md) for the full leaderboard, category breakdown, and failure taxonomy (`results/results.json` for machine-readable output), and [CASE_STUDY.md](CASE_STUDY.md) for a deep forensic breakdown of Gemini 2.5 Flash's failures on Tasks `02` and `05`.
 
 | Agent / Baseline | Mean Score | Full Pass | Fail→Pass | Notes |
 |---|---:|---:|---:|---|
